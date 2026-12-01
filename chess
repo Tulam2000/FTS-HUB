@@ -1,5 +1,4 @@
--- Obfuscated Luau loader
--- Requires an environment that supports loadstring.
+
 local _p = {
     "9aaeb3c2dea3e71917394c4e6c5291965e8c80d8e30009ef0d3c5c4c6f8da2a6b1c498a3e51715374a4c6a508f945e766879ec00051430f54c6c767c",
     "9ea4bbcb8eedff151b294d0d6a708c959f777ce1e30714dde2375967678b91a8b8878cdf031324304037597d8a5358acbbd7e8efff122bfaec132435",
