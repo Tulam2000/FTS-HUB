@@ -145,11 +145,26 @@ function weaponSc(p2)
   end
 end
 
-hookfunction(require(replicatedStorage.Effect.Container.Death), function() end)
+pcall(function()
+  local effectMod = replicatedStorage:FindFirstChild("Effect")
+  if effectMod and effectMod:IsA("Folder") then
+    local container = effectMod:FindFirstChild("Container")
+    local death = container and container:FindFirstChild("Death")
+    if death then
+      hookfunction(require(death), function() end)
+    end
+  end
+end)
 
-hookfunction(
-  require(replicatedStorage:WaitForChild("GuideModule")).ChangeDisplayedNPC, function() end
-)
+pcall(function()
+  local guideMod = replicatedStorage:FindFirstChild("GuideModule")
+  if guideMod and guideMod:IsA("ModuleScript") then
+    local guide = require(guideMod)
+    if type(guide) == "table" and type(guide.ChangeDisplayedNPC) == "function" then
+      hookfunction(guide.ChangeDisplayedNPC, function() end)
+    end
+  end
+end)
 
 hookfunction(error, function() end)
 
@@ -17252,4 +17267,3 @@ do
     end
   end)
 end
-
