@@ -21,11 +21,24 @@ httpService = game:GetService("HttpService")
 starterGui = game:GetService("StarterGui")
 statsService = game:GetService("Stats")
 localPlayer = players.LocalPlayer
-humanoidRootPart = localPlayer.Character.HumanoidRootPart
-value = localPlayer.Data.Level.Value
-enemies = workspace.Enemies
-team = localPlayer.Team
-value2 = localPlayer.Character.Energy.Value
+do
+  local char0 = localPlayer.Character or localPlayer.CharacterAdded:Wait()
+  humanoidRootPart = char0:WaitForChild("HumanoidRootPart")
+  localPlayer.CharacterAdded:Connect(function(c)
+    humanoidRootPart = c:WaitForChild("HumanoidRootPart")
+  end)
+  value = localPlayer:WaitForChild("Data"):WaitForChild("Level").Value
+  enemies = workspace:WaitForChild("Enemies")
+  team = localPlayer.Team
+  local energy0 = char0:WaitForChild("Energy", 10)
+  value2 = energy0 and energy0.Value or 0
+end
+
+function GetToolTip()
+  local c = localPlayer.Character
+  local t = c and c:FindFirstChildOfClass("Tool")
+  return t and t.ToolTip
+end
 playerGui = players.LocalPlayer:WaitForChild("PlayerGui")
 
 localPlayer2 = players.LocalPlayer
@@ -46,7 +59,7 @@ do
     isLoaded = localPlayer.PlayerGui:WaitForChild("Main"):WaitForChild("Loading")
       and game:IsLoaded()
 
-    wait()
+    task.wait(0.03)
   until isLoaded
 
   if game.PlaceId == 2753915549 or game.PlaceId == 85211729168715 then
@@ -145,16 +158,15 @@ function weaponSc(p2)
   end
 end
 
-hookfunction(require(replicatedStorage.Effect.Container.Death), function() end)
+pcall(function() hookfunction(require(replicatedStorage.Effect.Container.Death), function() end) end)
 
-hookfunction(
-  require(replicatedStorage:WaitForChild("GuideModule")).ChangeDisplayedNPC, function() end
-)
+pcall(function()
+  hookfunction(require(replicatedStorage:WaitForChild("GuideModule")).ChangeDisplayedNPC, function() end)
+end)
 
-hookfunction(error, function() end)
 
 do
-  hookfunction(warn, function() end)
+  pcall(function() hookfunction(warn, function() end) end)
   local rocks = workspace:FindFirstChild("Rocks")
 
   if rocks then
@@ -172,14 +184,15 @@ do
       end
     end
 
-    local foam = workspace._WorldOrigin["Foam;"]
+    local origin = workspace:FindFirstChild("_WorldOrigin")
+    local foam = origin and origin:FindFirstChild("Foam;")
 
-    if foam and workspace._WorldOrigin["Foam;"] then
+    if foam then
       foam:Destroy()
     end
   end
 
-  gay = f1()
+  pcall(f1)
 
   index = {}
   index.__index = index
@@ -193,8 +206,13 @@ do
     return humanoid and humanoid.Health > 0
   end
 
-  function index.Pos(_, p3)
-    return (humanoidRootPart.Position - mode.Position).Magnitude <= p3
+  function index.Pos(target, p3)
+    if not target or not humanoidRootPart then
+      return false
+    end
+
+    local pos = typeof(target) == "Vector3" and target or target.Position
+    return (humanoidRootPart.Position - pos).Magnitude <= p3
   end
 
   function index.Dist(instance2, p4)
@@ -219,7 +237,7 @@ do
       BringEnemy()
       EquipWeapon(_G.SelectWeapon)
 
-      if players.LocalPlayer.Character:FindFirstChildOfClass("Tool").ToolTip == "Blox Fruit" then
+      if GetToolTip() == "Blox Fruit" then
         _tp(instance4.HumanoidRootPart.CFrame * CFrame.new(0, 10, 0)
           * CFrame.Angles(0, math.rad(90), 0))
       else
@@ -228,15 +246,15 @@ do
       end
 
       if RandomCFrame then
-        wait(0.5)
+        task.wait(0.5)
         _tp(instance4.HumanoidRootPart.CFrame * CFrame.new(0, 30, 25))
-        wait(0.5)
+        task.wait(0.5)
         _tp(instance4.HumanoidRootPart.CFrame * CFrame.new(25, 30, 0))
-        wait(0.5)
+        task.wait(0.5)
         _tp(instance4.HumanoidRootPart.CFrame * CFrame.new(-25, 30, 0))
-        wait(0.5)
+        task.wait(0.5)
         _tp(instance4.HumanoidRootPart.CFrame * CFrame.new(0, 30, 25))
-        wait(0.5)
+        task.wait(0.5)
         _tp(instance4.HumanoidRootPart.CFrame * CFrame.new(-25, 30, 0))
       end
     end
@@ -254,7 +272,7 @@ do
       BringEnemy()
       EquipWeapon(_G.SelectWeapon)
 
-      if players.LocalPlayer.Character:FindFirstChildOfClass("Tool").ToolTip == "Blox Fruit" then
+      if GetToolTip() == "Blox Fruit" then
         _tp(instance5.HumanoidRootPart.CFrame * CFrame.new(0, 10, 0)
           * CFrame.Angles(0, math.rad(90), 0))
       else
@@ -263,15 +281,15 @@ do
       end
 
       if RandomCFrame then
-        wait(0.1)
+        task.wait(0.1)
         _tp(instance5.HumanoidRootPart.CFrame * CFrame.new(0, 30, 25))
-        wait(0.1)
+        task.wait(0.1)
         _tp(instance5.HumanoidRootPart.CFrame * CFrame.new(25, 30, 0))
-        wait(0.1)
+        task.wait(0.1)
         _tp(instance5.HumanoidRootPart.CFrame * CFrame.new(-25, 30, 0))
-        wait(0.1)
+        task.wait(0.1)
         _tp(instance5.HumanoidRootPart.CFrame * CFrame.new(0, 30, 25))
-        wait(0.1)
+        task.wait(0.1)
         _tp(instance5.HumanoidRootPart.CFrame * CFrame.new(-25, 30, 0))
       end
     end
@@ -287,14 +305,14 @@ do
       BringEnemy()
       EquipWeapon(_G.SelectWeapon)
 
-      if players.LocalPlayer.Character:FindFirstChildOfClass("Tool").ToolTip == "Blox Fruit" then
+      if GetToolTip() == "Blox Fruit" then
         _tp(instance6.HumanoidRootPart.CFrame * CFrame.new(0, 10, 0)
           * CFrame.Angles(0, math.rad(90), 0))
       else
         notween(instance6.HumanoidRootPart.CFrame * CFrame.new(0, 50, 8))
-        wait(0.85)
+        task.wait(0.85)
         notween(instance6.HumanoidRootPart.CFrame * CFrame.new(0, 400, 0))
-        wait(1)
+        task.wait(1)
       end
     end
   end
@@ -311,15 +329,15 @@ do
       _tp(instance7.HumanoidRootPart.CFrame * CFrame.new(0, 30, 0))
 
       if RandomCFrame then
-        wait(0.1)
+        task.wait(0.1)
         _tp(instance7.HumanoidRootPart.CFrame * CFrame.new(0, 30, 25))
-        wait(0.1)
+        task.wait(0.1)
         _tp(instance7.HumanoidRootPart.CFrame * CFrame.new(25, 30, 0))
-        wait(0.1)
+        task.wait(0.1)
         _tp(instance7.HumanoidRootPart.CFrame * CFrame.new(-25, 30, 0))
-        wait(0.1)
+        task.wait(0.1)
         _tp(instance7.HumanoidRootPart.CFrame * CFrame.new(0, 30, 25))
-        wait(0.1)
+        task.wait(0.1)
         _tp(instance7.HumanoidRootPart.CFrame * CFrame.new(-25, 30, 0))
       end
     end
@@ -392,13 +410,13 @@ do
   end
 
   function BringEnemy()
-    if not _B then
+    if not _B or not PosMon then
       return
     end
 
     for _, value4 in pairs(workspace.Enemies:GetChildren()) do
       if value4:FindFirstChild("Humanoid") and value4.Humanoid.Health > 0 then
-        if (value4.PrimaryPart.Position - PosMon).Magnitude <= 300 then
+        if value4.PrimaryPart and (value4.PrimaryPart.Position - PosMon).Magnitude <= 300 then
           value4.PrimaryPart.CFrame = CFrame.new(PosMon)
           value4.PrimaryPart.CanCollide = true
           value4:FindFirstChild("Humanoid").WalkSpeed = 0
@@ -477,44 +495,20 @@ do
   setreadonly(rawmetatable, false)
 
   rawmetatable.__namecall = newcclosure(function(...)
-    local namecallmethod = getnamecallmethod()
-    local v6 = { ... }
+    if getnamecallmethod() == "FireServer" then
+      local args = { ... }
 
-    if tostring(namecallmethod) == "FireServer" then
-      if tostring(v6[1]) == "RemoteEvent" then
-        if tostring(v6[2]) ~= "true" and tostring(v6[2]) ~= "false" then
-          local farmMasteryG = _G.FarmMastery_G and not flag2
-          local v7 = farmMasteryG
+      if tostring(args[1]) == "RemoteEvent"
+        and tostring(args[2]) ~= "true" and tostring(args[2]) ~= "false" then
+        local aim = (_G.FarmMastery_G and not flag2) or _G.FarmMastery_Dev or _G.FarmBlazeEM
+          or _G.Prehis_Skills or _G.SeaBeast1 or _G.FishBoat or _G.PGB or _G.Leviathan1
+          or _G.Complete_Trials
+          or (_G.AimMethod and ABmethod == "AimBots Skill")
+          or (_G.AimMethod and ABmethod == "Auto Aimbots")
 
-          if not farmMasteryG then
-            local farmMasteryDev = _G.FarmMastery_Dev
-            local v8 = farmMasteryDev
-
-            if not farmMasteryDev then
-              local farmBlazeEM = _G.FarmBlazeEM
-              local v9 = farmBlazeEM
-
-              if not farmBlazeEM then
-                local prehisSkills = _G.Prehis_Skills
-
-                local seaBeast1 = prehisSkills or _G.SeaBeast1 or _G.FishBoat or _G.PGB
-                  or _G.Leviathan1 or _G.Complete_Trials
-                  or _G.AimMethod and ABmethod == "AimBots Skill"
-                  or _G.AimMethod and ABmethod == "Auto Aimbots"
-
-                v9 = seaBeast1
-              end
-
-              v8 = v9
-            end
-
-            v7 = v8
-          end
-
-          if v7 then
-            v6[2] = MousePos
-            return namecall(unpack(v6))
-          end
+        if aim then
+          args[2] = MousePos
+          return namecall(unpack(args, 1, select("#", ...)))
         end
       end
     end
@@ -601,7 +595,7 @@ end
 
 function CheckBoat()
   for _, value9 in pairs(workspace.Boats:GetChildren()) do
-    if tostring(value9.Owner.Value) == tostring(localPlayer.Name) then
+    if value9:FindFirstChild("Owner") and tostring(value9.Owner.Value) == tostring(localPlayer.Name) then
       return value9
     end
   end
@@ -611,7 +605,7 @@ end
 
 function CheckEnemiesBoat()
   for _, value10 in pairs(workspace.Enemies:GetChildren()) do
-    if value10.Name == "FishBoat" and value10:FindFirstChild("Health").Value > 0 then
+    if value10.Name == "FishBoat" and value10:FindFirstChild("Health") and value10.Health.Value > 0 then
       return true
     end
   end
@@ -622,7 +616,7 @@ end
 function CheckPirateGrandBrigade()
   for _, value11 in pairs(workspace.Enemies:GetChildren()) do
     if (value11.Name == "PirateGrandBrigade" or value11.Name == "PirateBrigade")
-      and value11:FindFirstChild("Health").Value > 0 then
+      and value11:FindFirstChild("Health") and value11.Health.Value > 0 then
       return true
     end
   end
@@ -719,7 +713,7 @@ do
 
       for _, value18 in pairs(workspace:GetChildren()) do
         if string.find(value18.Name, "Fruit") then
-          value18.Handle.CFrame = character2.HumanoidRootPart.CFrame
+          if value18:FindFirstChild("Handle") then value18.Handle.CFrame = character2.HumanoidRootPart.CFrame end
         end
       end
     end
@@ -743,7 +737,7 @@ do
     for _, value19 in next, v15, v16 do
       if string.find(value19.Name, "Fruit") then
         EquipWeapon(value19.Name)
-        wait(0.1)
+        task.wait(0.1)
 
         if localPlayer.PlayerGui.Main.Dialogue.Visible == true then
           localPlayer.PlayerGui.Main.Dialogue.Visible = false
@@ -757,7 +751,7 @@ do
     for _, value20 in pairs(localPlayer.Character:GetChildren()) do
       if string.find(value20.Name, "Fruit") then
         EquipWeapon(value20.Name)
-        wait(0.1)
+        task.wait(0.1)
 
         if localPlayer.PlayerGui.Main.Dialogue.Visible == true then
           localPlayer.PlayerGui.Main.Dialogue.Visible = false
@@ -826,15 +820,15 @@ do
       local v18, v19 = getgc()
 
       for _, value24 in next, v18, v19 do
-        if localPlayer.Character.Soru then
+        if localPlayer.Character:FindFirstChild("Soru") then
           if typeof(value24) == "function"
-            and getfenv(value24).script == localPlayer.Character.Soru then
+            and getfenv(value24).script == localPlayer.Character:FindFirstChild("Soru") then
             local v20, v21 = getupvalues(value24)
 
             for _, value25 in next, v20, v21 do
               if typeof(value25) == "table" then
                 repeat
-                  wait(0.1)
+                  task.wait(0.1)
                   value25.LastUse = 0
                   v17 = not p23 or localPlayer.Character.Humanoid.Health <= 0
                 until v17
@@ -1009,7 +1003,7 @@ do
     until (cframe2.Position - humanoidRootPart3.Position).Magnitude <= 2000
   end
 
-  spawn(function()
+  task.spawn(function()
     while task.wait() do
       pcall(function()
         local sailBoatHydra = _G.SailBoat_Hydra
@@ -3251,7 +3245,7 @@ v157.Gui.Enabled = false
 
 v155.ReadyForGuiLoaded = false
 
-spawn(function()
+task.spawn(function()
   repeat
     task.wait()
   until v155.ReadyForGuiLoaded
@@ -3447,7 +3441,7 @@ do
         { Position = UDim2.new(1, 0, 0, 0) }
       ):Play()
 
-      wait(0.25)
+      task.wait(0.25)
       notiFrame:Destroy()
     end
 
@@ -3471,12 +3465,12 @@ do
     end)
 
     textButton.MouseButton1Click:Connect(function()
-      wait(0.25)
+      task.wait(0.25)
       f3()
     end)
 
-    spawn(function()
-      wait(showTime)
+    task.spawn(function()
+      task.wait(showTime)
       f3()
     end)
   end
@@ -4280,7 +4274,7 @@ do
               { ImageTransparency = flag7 and 0 or 1 }
             ):Play()
 
-            wait(v155.UIColor["Tween Animation 1 Speed"] / 4)
+            task.wait(v155.UIColor["Tween Animation 1 Speed"] / 4)
 
             tweenService:Create(
               visibilityOff, TweenInfo.new(v155.UIColor["Tween Animation 1 Speed"] / 2),
@@ -5847,15 +5841,15 @@ do
               if v213[text9.UserInputType] then
                 bindkey.Text = v213[text9.UserInputType]
 
-                spawn(function()
-                  wait(0.1)
+                task.spawn(function()
+                  task.wait(0.1)
                   key7 = text9.UserInputType
                 end)
               elseif text9.KeyCode ~= Enum.KeyCode.Unknown then
                 bindkey.Text = tostring(text9.KeyCode):gsub("Enum.KeyCode.", "")
 
-                spawn(function()
-                  wait(0.1)
+                task.spawn(function()
+                  task.wait(0.1)
                   key7 = text9.KeyCode
                 end)
               end
@@ -6371,7 +6365,7 @@ do
     return false
   end
 
-  spawn(function()
+  task.spawn(function()
     while task.wait(0.1) do
       if _G.Level then
         pcall(function()
@@ -6386,7 +6380,7 @@ do
           if players.LocalPlayer.Data.Level.Value <= 2599 then
             if not CheckHasQuest(NameMon) then
               replicatedStorage.Remotes.CommF_:InvokeServer("AbandonQuest")
-              wait(1)
+              task.wait(1)
               CheckQuest()
               _tp(CFrameQuest)
 
@@ -6433,7 +6427,7 @@ do
               or localPlayer2:GetAttribute("CurrentLocation") == "Sealed Cavern" then
               if not CheckHasQuest(NameMon) then
                 replicatedStorage.Remotes.CommF_:InvokeServer("AbandonQuest")
-                wait(1)
+                task.wait(1)
                 CheckQuest()
                 _tp(CFrameQuest)
 
@@ -6504,8 +6498,8 @@ do
     Callback = function(value59) _G.TravelDres = value59 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v245, v246
 
@@ -6520,7 +6514,7 @@ do
               EquipWeapon("Key")
 
               repeat
-                wait()
+                task.wait(0.03)
                 _tp(CFrame.new(1347.7124, 37.3751602, -1325.6488))
                 local v247 = not _G.TravelDres
 
@@ -6563,8 +6557,8 @@ do
     Callback = function(value61) _G.Zou = value61 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v248, v249, v250, v251, v252, swanPirate
 
@@ -6581,7 +6575,7 @@ do
 
                   if ripIndra2 then
                     repeat
-                      wait()
+                      task.wait(0.03)
                       index.Kill(ripIndra2, _G.AutoZou)
                       local v253 = not _G.AutoZou
 
@@ -6592,7 +6586,7 @@ do
                     Check = 2
 
                     repeat
-                      wait()
+                      task.wait(0.03)
                       replicatedStorage.Remotes.CommF_:InvokeServer("F_", "TravelZou")
                     until Check == 1
                   else
@@ -6600,7 +6594,7 @@ do
                       "F_", "ZQuestProgress", "Check"
                     )
 
-                    wait(0.1)
+                    task.wait(0.1)
 
                     replicatedStorage.Remotes.CommF_:InvokeServer(
                       "F_", "ZQuestProgress", "Begin"
@@ -6615,7 +6609,7 @@ do
 
                   if donSwan then
                     repeat
-                      wait()
+                      task.wait(0.03)
                       index.Kill(donSwan, _G.AutoZou)
                       local v254 = not _G.AutoZou
 
@@ -6624,7 +6618,7 @@ do
                     until v251
                   else
                     repeat
-                      wait()
+                      task.wait(0.03)
                       _tp(CFrame.new(2288.802, 15.1870775, 863.034607))
                       local v255 = not _G.AutoZou
 
@@ -6699,7 +6693,7 @@ do
                     local v260
 
                     repeat
-                      wait()
+                      task.wait(0.03)
                       index.Kill(swanPirate, _G.AutoZou)
                       local v261 = not swanPirate.Parent
 
@@ -6722,7 +6716,7 @@ do
 
               if jeremy then
                 repeat
-                  wait()
+                  task.wait(0.03)
                   index.Kill(jeremy, _G.AutoZou)
                   local v262 = not jeremy.Parent
 
@@ -6736,7 +6730,7 @@ do
               "BartiloQuestProgress", "Bartilo"
             ) == 2 then
               repeat
-                wait()
+                task.wait(0.03)
                 _tp(CFrame.new(-1836, 11, 1714))
                 local v263 = not _G.AutoZou
 
@@ -6749,19 +6743,19 @@ do
               end
 
               notween(CFrame.new(-1850.49329, 13.1789551, 1750.89685))
-              wait(0.1)
+              task.wait(0.1)
               notween(CFrame.new(-1858.87305, 19.3777466, 1712.01807))
-              wait(0.1)
+              task.wait(0.1)
               notween(CFrame.new(-1803.94324, 16.5789185, 1750.89685))
-              wait(0.1)
+              task.wait(0.1)
               notween(CFrame.new(-1858.55835, 16.8604317, 1724.79541))
-              wait(0.1)
+              task.wait(0.1)
               notween(CFrame.new(-1869.54224, 15.987854, 1681.00659))
-              wait(0.1)
+              task.wait(0.1)
               notween(CFrame.new(-1800.0979, 16.4978027, 1684.52368))
-              wait(0.1)
+              task.wait(0.1)
               notween(CFrame.new(-1819.26343, 14.795166, 1717.90625))
-              wait(0.1)
+              task.wait(0.1)
               notween(CFrame.new(-1813.51843, 14.8604736, 1724.79541))
             end
           end
@@ -6779,8 +6773,8 @@ do
     Callback = function(value66) _G.AutoFarmNear = value66 end,
   })
 
-  spawn(function()
-    while wait() do
+  task.spawn(function()
+    while task.wait(0.03) do
       pcall(function()
         local v264
 
@@ -6789,7 +6783,7 @@ do
             if value67:FindFirstChild("Humanoid") or value67:FindFirstChild("HumanoidRootPart") then
               if value67.Humanoid.Health > 0 then
                 repeat
-                  wait()
+                  task.wait(0.03)
                   index.Kill(value67, _G.AutoFarmNear)
                   local v265 = not _G.AutoFarmNear
 
@@ -6811,8 +6805,8 @@ do
     Callback = function(value68) _G.FactoryRaids = value68 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v266
 
@@ -6821,7 +6815,7 @@ do
 
           if core then
             repeat
-              wait()
+              task.wait(0.03)
               EquipWeapon(_G.SelectWeapon)
               _tp(CFrame.new(448.46756, 199.356781, -441.389252))
               v266 = core.Humanoid.Health <= 0 or _G.AutoFactory == false
@@ -6841,8 +6835,8 @@ do
     Callback = function(value69) _G.AutoRaidCastle = value69 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.AutoRaidCastle then
         pcall(function()
           local cframe3 = CFrame.new(
@@ -6862,7 +6856,7 @@ do
                   if (value70.HumanoidRootPart.Position - humanoidRootPart.Position).Magnitude
                     <= 2000 then
                     repeat
-                      wait()
+                      task.wait(0.03)
                       index.Kill(value70, _G.AutoRaidCastle)
                       local v268 = not _G.AutoRaidCastle
 
@@ -6914,7 +6908,7 @@ do
     Callback = function(value73) getgenv().AutoMaterial = value73 end,
   })
 
-  spawn(function()
+  task.spawn(function()
     local function f14(instance25, p57)
       local humanoidRootPart5 = instance25:FindFirstChild("Humanoid")
         and instance25:FindFirstChild("HumanoidRootPart") and instance25.Humanoid.Health > 0
@@ -6924,7 +6918,7 @@ do
       if humanoidRootPart5 then
         if instance25.Name == p57 then
           repeat
-            wait()
+            task.wait(0.03)
             index.Kill(instance25, getgenv().AutoMaterial)
             local v271 = not getgenv().AutoMaterial
 
@@ -6949,7 +6943,7 @@ do
       end
     end
 
-    while wait() do
+    while task.wait(0.03) do
       if getgenv().AutoMaterial then
         pcall(function()
           if getgenv().SelectMaterial then
@@ -6976,8 +6970,8 @@ do
     Callback = function(value78) _G.AutoEctoplasm = value78 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v272
 
@@ -6988,7 +6982,7 @@ do
 
           if index.Alive(instance26) then
             repeat
-              wait()
+              task.wait(0.03)
               index.Kill(instance26, _G.AutoEctoplasm)
               local v273 = not _G.AutoEctoplasm
 
@@ -7012,8 +7006,8 @@ do
     Callback = function(value79) _G.Bartilo_Quest = value79 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local bartiloQuest2 = _G.Bartilo_Quest and value >= 850
         local v274, v275, v276, v277
@@ -7059,7 +7053,7 @@ do
               end
             else
               repeat
-                wait()
+                task.wait(0.03)
 
                 _tp(CFrame.new(
                   -461.533203, 72.3478546, 300.311096, 0.050853312, 0, -0.998706102, 0, 1, 0,
@@ -7106,7 +7100,7 @@ do
             "BartiloQuestProgress", "Bartilo"
           ) == 2 then
             repeat
-              wait()
+              task.wait(0.03)
 
               _tp(CFrame.new(
                 -1830.83972, 10.5578213, 1680.60229, 0.979988456, -2.02152783e-8, -0.199054286,
@@ -7120,23 +7114,23 @@ do
               ).Position - localPlayer.Character.HumanoidRootPart.Position).Magnitude <= 1 or _G.Bartilo_Quest == false
             until v274
 
-            wait(0.5)
+            task.wait(0.5)
             localPlayer.Character.HumanoidRootPart.CFrame = workspace.Map.Dressrosa.BartiloPlates.Plate1.CFrame
-            wait(0.5)
+            task.wait(0.5)
             localPlayer.Character.HumanoidRootPart.CFrame = workspace.Map.Dressrosa.BartiloPlates.Plate2.CFrame
-            wait(0.5)
+            task.wait(0.5)
             localPlayer.Character.HumanoidRootPart.CFrame = workspace.Map.Dressrosa.BartiloPlates.Plate3.CFrame
-            wait(0.5)
+            task.wait(0.5)
             localPlayer.Character.HumanoidRootPart.CFrame = workspace.Map.Dressrosa.BartiloPlates.Plate4.CFrame
-            wait(0.5)
+            task.wait(0.5)
             localPlayer.Character.HumanoidRootPart.CFrame = workspace.Map.Dressrosa.BartiloPlates.Plate5.CFrame
-            wait(0.5)
+            task.wait(0.5)
             localPlayer.Character.HumanoidRootPart.CFrame = workspace.Map.Dressrosa.BartiloPlates.Plate6.CFrame
-            wait(0.5)
+            task.wait(0.5)
             localPlayer.Character.HumanoidRootPart.CFrame = workspace.Map.Dressrosa.BartiloPlates.Plate7.CFrame
-            wait(0.5)
+            task.wait(0.5)
             localPlayer.Character.HumanoidRootPart.CFrame = workspace.Map.Dressrosa.BartiloPlates.Plate8.CFrame
-            wait(2.5)
+            task.wait(2.5)
           end
         end
       end)
@@ -7150,8 +7144,8 @@ do
     Callback = function(value80) _G.CitizenQuest = value80 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v280, v281
 
@@ -7186,7 +7180,7 @@ do
               if (Vector3.new(-12443.8671875, 332.40396118164, -7675.4892578125)
                   - localPlayer.Character.HumanoidRootPart.Position).Magnitude
                 <= 30 then
-                wait(1.5)
+                task.wait(1.5)
                 replicatedStorage.Remotes.CommF_:InvokeServer("StartQuest", "CitizenQuest", 1)
               end
             end
@@ -7220,7 +7214,7 @@ do
               if (CFrame.new(
                 -12443.8671875, 332.40396118164, -7675.4892578125
               ).Position - localPlayer.Character.HumanoidRootPart.Position).Magnitude <= 4 then
-                wait(1.5)
+                task.wait(1.5)
                 replicatedStorage.Remotes.CommF_:InvokeServer("CitizenQuestProgress", "Citizen")
               end
             end
@@ -7241,8 +7235,8 @@ do
     Callback = function(value81) _G.DummyMan = value81 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.DummyMan then
         pcall(function()
           local v284
@@ -7256,7 +7250,7 @@ do
 
             if trainingDummy then
               repeat
-                wait()
+                task.wait(0.03)
                 index.Kill(trainingDummy, _G.DummyMan)
                 local v285 = not _G.DummyMan
 
@@ -7279,8 +7273,8 @@ do
     Callback = function(value82) _G.AutoBerry = value82 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.AutoBerry then
         local berryBush = collectionService:GetTagged("BerryBush")
 
@@ -7315,8 +7309,8 @@ do
 end
 
 do
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.AutoFarmChest then
         pcall(function()
           local localPlayer6 = players.LocalPlayer
@@ -7541,7 +7535,7 @@ do
     Callback = function(value91) _G.FarmMastery_Dev = value91 end,
   })
 
-  spawn(function()
+  task.spawn(function()
     runService.RenderStepped:Connect(function()
       pcall(function()
         if _G.FarmMastery_Dev or _G.FarmMastery_G or _G.FarmMastery_S then
@@ -7557,8 +7551,8 @@ do
     end)
   end)
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.FarmMastery_Dev then
         pcall(function()
           local v293, v294
@@ -7570,7 +7564,7 @@ do
               HealthM = instance30.Humanoid.MaxHealth * 70 / 100
 
               repeat
-                wait()
+                task.wait(0.03)
                 MousePos = instance30.HumanoidRootPart.Position
                 index.Mas(instance30, _G.FarmMastery_Dev)
                 local v295 = _G.FarmMastery_Dev == false
@@ -7588,7 +7582,7 @@ do
               HealthM = instance31.Humanoid.MaxHealth * 70 / 100
 
               repeat
-                wait()
+                task.wait(0.03)
                 MousePos = instance31.HumanoidRootPart.Position
                 index.Mas(instance31, _G.FarmMastery_Dev)
                 local v296 = _G.FarmMastery_Dev == false
@@ -7612,8 +7606,8 @@ do
     Callback = function(value93) _G.FarmMastery_G = value93 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.FarmMastery_G then
         pcall(function()
           if SelectIsland == "Cake" then
@@ -7623,12 +7617,12 @@ do
               HealthM = instance32.Humanoid.MaxHealth * 70 / 100
 
               while true do
-                wait()
+                task.wait(0.03)
                 MousePos = instance32.HumanoidRootPart.Position
                 index.Masgun(instance32, _G.FarmMastery_G)
                 local reShootGunEvent = replicatedStorage:FindFirstChild("Modules"):FindFirstChild("Net"):FindFirstChild("RE/ShootGunEvent")
 
-                if localPlayer.Character:FindFirstChildOfClass("Tool").ToolTip ~= "Gun" then
+                if GetToolTip() ~= "Gun" then
                   break
                 end
 
@@ -7642,9 +7636,9 @@ do
 
                   if _G.FarmMastery_G then
                     virtualInputManager:SendMouseButtonEvent(0, 0, 0, true, game, 1)
-                    wait(0.05)
+                    task.wait(0.05)
                     virtualInputManager:SendMouseButtonEvent(0, 0, 0, false, game, 1)
-                    wait(0.05)
+                    task.wait(0.05)
                   end
                 elseif localPlayer.Character:FindFirstChildOfClass("Tool")
                   and localPlayer.Character:FindFirstChildOfClass("Tool").Name ~= "Skull Guitar" then
@@ -7654,9 +7648,9 @@ do
 
                   if _G.FarmMastery_G then
                     virtualInputManager:SendMouseButtonEvent(0, 0, 0, true, game, 1)
-                    wait(0.05)
+                    task.wait(0.05)
                     virtualInputManager:SendMouseButtonEvent(0, 0, 0, false, game, 1)
-                    wait(0.05)
+                    task.wait(0.05)
                   end
                 end
 
@@ -7678,12 +7672,12 @@ do
               HealthM = instance33.Humanoid.MaxHealth * 70 / 100
 
               while true do
-                wait()
+                task.wait(0.03)
                 MousePos = instance33.HumanoidRootPart.Position
                 index.Masgun(instance33, _G.FarmMastery_G)
                 local reShootGunEvent2 = replicatedStorage:FindFirstChild("Modules"):FindFirstChild("Net"):FindFirstChild("RE/ShootGunEvent")
 
-                if localPlayer.Character:FindFirstChildOfClass("Tool").ToolTip ~= "Gun" then
+                if GetToolTip() ~= "Gun" then
                   break
                 end
 
@@ -7697,9 +7691,9 @@ do
 
                   if _G.FarmMastery_G then
                     virtualInputManager:SendMouseButtonEvent(0, 0, 0, true, game, 1)
-                    wait(0.05)
+                    task.wait(0.05)
                     virtualInputManager:SendMouseButtonEvent(0, 0, 0, false, game, 1)
-                    wait(0.05)
+                    task.wait(0.05)
                   end
                 elseif localPlayer.Character:FindFirstChildOfClass("Tool")
                   and localPlayer.Character:FindFirstChildOfClass("Tool").Name ~= "Skull Guitar" then
@@ -7709,9 +7703,9 @@ do
 
                   if _G.FarmMastery_G then
                     virtualInputManager:SendMouseButtonEvent(0, 0, 0, true, game, 1)
-                    wait(0.05)
+                    task.wait(0.05)
                     virtualInputManager:SendMouseButtonEvent(0, 0, 0, false, game, 1)
-                    wait(0.05)
+                    task.wait(0.05)
                   end
                 end
 
@@ -7739,8 +7733,8 @@ do
     Callback = function(value94) _G.FarmMastery_S = value94 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v297, v298
 
@@ -7759,7 +7753,7 @@ do
                     if GetBP(SwordName) then
                       if instance34 then
                         repeat
-                          wait()
+                          task.wait(0.03)
                           index.Sword(instance34, _G.FarmMastery_S)
                           local v301 = _G.FarmMastery_S == false
 
@@ -7799,7 +7793,7 @@ do
                     if GetBP(SwordName) then
                       if instance35 then
                         repeat
-                          wait()
+                          task.wait(0.03)
                           index.Sword(instance35, _G.FarmMastery_S)
                           local v306 = _G.FarmMastery_S == false
 
@@ -7834,8 +7828,8 @@ do
   local v307 = generalsQuestsItems.CreateLabel({ Title = "Cake Princes :", Content = "" })
   local v308 = generalsQuestsItems.CreateLabel({ Title = " Bones :", Content = "" })
 
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       pcall(function()
         local commF = replicatedStorage.Remotes.CommF_
         local match = string.match(commF:InvokeServer("CakePrinceSpawner"), "%d+")
@@ -7847,8 +7841,8 @@ do
     end
   end)
 
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       pcall(function() v308:SetDesc(" Bones : " .. GetM("Bones")) end)
     end
   end)
@@ -7860,8 +7854,8 @@ do
     Callback = function(value96) _G.Auto_Cake_Prince = value96 end,
   })
 
-  spawn(function()
-    while wait() do
+  task.spawn(function()
+    while task.wait(0.03) do
       if _G.Auto_Cake_Prince then
         pcall(function()
           local localPlayer8 = players.LocalPlayer
@@ -7888,7 +7882,7 @@ do
 
             if cakePrince then
               repeat
-                wait()
+                task.wait(0.03)
                 index.Kill2(cakePrince, _G.Auto_Cake_Prince)
                 local v311 = not _G.Auto_Cake_Prince
 
@@ -7912,7 +7906,7 @@ do
                 _tp(cframe4)
 
                 while (cframe4.Position - humanoidRootPart7.Position).Magnitude > 50 do
-                  wait(0.2)
+                  task.wait(0.2)
                 end
 
                 roll = math.random(1, 4)
@@ -7928,7 +7922,7 @@ do
               end
 
               repeat
-                wait()
+                task.wait(0.03)
                 index.Kill(v312, _G.Auto_Cake_Prince)
                 local v313 = not _G.Auto_Cake_Prince
 
@@ -7953,8 +7947,8 @@ do
     Callback = function(value97) _G.AutoFarm_Bone = value97 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.AutoFarm_Bone then
         pcall(function()
           local localPlayer9 = players.LocalPlayer
@@ -7981,7 +7975,7 @@ do
               _tp(cframe5)
 
               while (cframe5.Position - humanoidRootPart8.Position).Magnitude > 50 do
-                wait(0.2)
+                task.wait(0.2)
               end
 
               roll2 = math.random(1, 4)
@@ -8028,8 +8022,8 @@ do
     Callback = function(value99) _G.AutoMiror = value99 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.AutoMiror then
         pcall(function()
           local doughKing = GetConnectionEnemies("Dough King")
@@ -8037,7 +8031,7 @@ do
 
           if doughKing then
             repeat
-              wait()
+              task.wait(0.03)
               index.Kill(doughKing, _G.AutoMiror)
               local v318 = not _G.AutoMiror
 
@@ -8059,8 +8053,8 @@ do
     Callback = function(value100) _G.AutoHytHallow = value100 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.AutoHytHallow then
         pcall(function()
           local soulReaper = GetConnectionEnemies("Soul Reaper")
@@ -8080,7 +8074,7 @@ do
             until hallowEssence
           else
             repeat
-              wait(0.1)
+              task.wait(0.1)
               _tp(CFrame.new(-8932.322265625, 146.83154296875, 6062.55078125))
               local v321 = _G.AutoHytHallow == false
 
@@ -8105,8 +8099,8 @@ do
     Callback = function(value101) _G.Auto_Random_Bone = value101 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.Auto_Random_Bone then
           repeat
@@ -8125,8 +8119,8 @@ do
     Callback = function(value102) _G.TryLucky = value102 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.TryLucky then
         local cframe6 = CFrame.new(-8761.3154296875, 164.85829162598, 6161.1567382813)
 
@@ -8148,8 +8142,8 @@ do
 end
 
 do
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.Praying then
         local cframe7 = CFrame.new(-8761.3154296875, 164.85829162598, 6161.1567382813)
 
@@ -8171,8 +8165,8 @@ do
     Callback = function(value104) _G.Doughv2 = value104 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.Doughv2 then
         pcall(function()
           local cakeLoaf = workspace.Map.CakeLoaf
@@ -8186,7 +8180,7 @@ do
           elseif workspace.Map.CakeLoaf:FindFirstChild("RedDoor") then
             if GetBP("Red Key") then
               repeat
-                wait()
+                task.wait(0.03)
 
                 _tp(CFrame.new(
                   -2681.97998, 64.3921585, -12853.7363, 0.149007782, -1.87902192e-8, 0.98883605,
@@ -8211,7 +8205,7 @@ do
 
             if doughKing2 then
               repeat
-                wait()
+                task.wait(0.03)
                 index.Kill(doughKing2, _G.Doughv2)
                 local v325 = not _G.Doughv2
 
@@ -8248,7 +8242,7 @@ do
 
             if instance37 then
               repeat
-                wait()
+                task.wait(0.03)
                 index.Kill(instance37, _G.Doughv2)
                 local v327 = _G.Doughv2 == false
 
@@ -8271,8 +8265,8 @@ do
     Callback = function(value105) _G.AutoPhoenixF = value105 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.AutoPhoenixF then
         pcall(function()
           if GetBP("Bird-Bird: Phoenix") then
@@ -8316,8 +8310,8 @@ do
     Callback = function(value106) _G.Tp_MasterA = value106 end,
   })
 
-  spawn(function()
-    while wait() do
+  task.spawn(function()
+    while task.wait(0.03) do
       if _G.Tp_MasterA then
         pcall(function()
           for _, value107 in pairs(replicatedStorage.NPCs:GetChildren()) do
@@ -8342,11 +8336,11 @@ do
     Callback = function(value108) _G.Auto_Rainbow_Haki = value108 end,
   })
 
-  spawn(function()
+  task.spawn(function()
     pcall(function()
       local v328, v329, v330, v331, v332
 
-      while wait(0.1) do
+      while task.wait(0.1) do
         if _G.Auto_Rainbow_Haki then
           if localPlayer.PlayerGui.Main.Quest.Visible == false then
             if _G.GetQFast then
@@ -8359,7 +8353,7 @@ do
               if localPlayer.Character.HumanoidRootPart.CFrame ~= Rainbow1 then
                 _tp(Rainbow1)
               elseif localPlayer.Character.HumanoidRootPart.CFrame == Rainbow1 then
-                wait(1)
+                task.wait(1)
                 replicatedStorage.Remotes.CommF_:InvokeServer("HornedMan", "Bet")
               end
             end
@@ -8370,7 +8364,7 @@ do
 
             if stone then
               repeat
-                wait()
+                task.wait(0.03)
                 index.Kill(stone, _G.Auto_Rainbow_Haki)
                 local v333 = _G.Auto_Rainbow_Haki == false
 
@@ -8511,8 +8505,8 @@ do
     Callback = function(value110) _G.obsFarm = value110 end,
   })
 
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       pcall(function()
         if _G.obsFarm then
           replicatedStorage.Remotes.CommE:FireServer("Ken", true)
@@ -8528,8 +8522,8 @@ do
     end
   end)
 
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       pcall(function()
         local v338, v339, v340, v341, v342, v343
 
@@ -8538,7 +8532,7 @@ do
             if workspace.Enemies:FindFirstChild("Galley Captain") then
               if flag3 then
                 repeat
-                  wait()
+                  task.wait(0.03)
                   local enemies3 = workspace.Enemies
 
                   localPlayer.Character.HumanoidRootPart.CFrame = enemies3:FindFirstChild("Galley Captain").HumanoidRootPart.CFrame
@@ -8548,7 +8542,7 @@ do
                 until v343
               else
                 repeat
-                  wait()
+                  task.wait(0.03)
                   local enemies4 = workspace.Enemies
 
                   localPlayer.Character.HumanoidRootPart.CFrame = enemies4:FindFirstChild("Galley Captain").HumanoidRootPart.CFrame
@@ -8564,7 +8558,7 @@ do
             if workspace.Enemies:FindFirstChild("Lava Pirate") then
               if flag3 then
                 repeat
-                  wait()
+                  task.wait(0.03)
                   local enemies5 = workspace.Enemies
 
                   localPlayer.Character.HumanoidRootPart.CFrame = enemies5:FindFirstChild("Lava Pirate").HumanoidRootPart.CFrame
@@ -8574,7 +8568,7 @@ do
                 until v341
               else
                 repeat
-                  wait()
+                  task.wait(0.03)
                   local enemies6 = workspace.Enemies
 
                   localPlayer.Character.HumanoidRootPart.CFrame = enemies6:FindFirstChild("Lava Pirate").HumanoidRootPart.CFrame
@@ -8590,7 +8584,7 @@ do
             if workspace.Enemies:FindFirstChild("Venomous Assailant") then
               if flag3 then
                 repeat
-                  wait()
+                  task.wait(0.03)
 
                   _tp(workspace.Enemies:FindFirstChild("Venomous Assailant").HumanoidRootPart.CFrame
                     * CFrame.new(3, 0, 0))
@@ -8599,7 +8593,7 @@ do
                 until v339
               else
                 repeat
-                  wait()
+                  task.wait(0.03)
 
                   _tp(workspace.Enemies:FindFirstChild("Venomous Assailant").HumanoidRootPart.CFrame
                     * CFrame.new(0, 50, 0))
@@ -8623,8 +8617,8 @@ do
     Callback = function(value111) _G.AutoKenVTWO = value111 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.AutoKenVTWO then
         pcall(function()
           local cframe10 = CFrame.new(-12444.78515625, 332.40396118164, -7673.1806640625)
@@ -8642,7 +8636,7 @@ do
 
             if forestPirate2 then
               repeat
-                wait()
+                task.wait(0.03)
                 index.Kill(forestPirate2, _G.AutoKenVTWO)
                 local v347 = not _G.AutoKenVTWO
 
@@ -8659,7 +8653,7 @@ do
 
             if captainElephant4 then
               repeat
-                wait()
+                task.wait(0.03)
                 index.Kill(captainElephant4, _G.AutoKenVTWO)
                 local v348 = not _G.AutoKenVTWO
 
@@ -8673,7 +8667,7 @@ do
             end
           elseif localPlayer.PlayerGui.Main.Quest.Visible == false then
             replicatedStorage.Remotes.CommF_:InvokeServer("CitizenQuestProgress", "Citizen")
-            wait(0.1)
+            task.wait(0.1)
             replicatedStorage.Remotes.CommF_:InvokeServer("StartQuest", "CitizenQuest", 1)
           end
 
@@ -8699,13 +8693,13 @@ do
                     value112.Handle.CFrame = localPlayer.Character.HumanoidRootPart.CFrame
                       * CFrame.new(0, 1, 10)
 
-                    wait()
+                    task.wait(0.03)
 
                     firetouchinterest(
                       localPlayer.Character.HumanoidRootPart, value112.Handle, 0
                     )
 
-                    wait()
+                    task.wait(0.03)
                   end
                 end
               elseif not GetBP("Banana") then
@@ -8716,13 +8710,13 @@ do
                     value113.Handle.CFrame = localPlayer.Character.HumanoidRootPart.CFrame
                       * CFrame.new(0, 1, 10)
 
-                    wait()
+                    task.wait(0.03)
 
                     firetouchinterest(
                       localPlayer.Character.HumanoidRootPart, value113.Handle, 0
                     )
 
-                    wait()
+                    task.wait(0.03)
                   end
                 end
               elseif not GetBP("Pineapple") then
@@ -8733,13 +8727,13 @@ do
                     value114.Handle.CFrame = localPlayer.Character.HumanoidRootPart.CFrame
                       * CFrame.new(0, 1, 10)
 
-                    wait()
+                    task.wait(0.03)
 
                     firetouchinterest(
                       localPlayer.Character.HumanoidRootPart, value114.Handle, 0
                     )
 
-                    wait()
+                    task.wait(0.03)
                   end
                 end
               end
@@ -8751,7 +8745,7 @@ do
               or localPlayer:FindFirstChild("Banana") and localPlayer:FindFirstChild("Apple")
                 and localPlayer:FindFirstChild("Pineapple") then
               repeat
-                wait()
+                task.wait(0.03)
                 _tp(cframe10)
 
                 autoKenVTWO2 = _G.AutoKenVTWO
@@ -8767,7 +8761,7 @@ do
                 _tp(cframe11)
               elseif localPlayer.Character.HumanoidRootPart.CFrame == cframe11 then
                 replicatedStorage.Remotes.CommF_:InvokeServer("KenTalk2", "Start")
-                wait(0.1)
+                task.wait(0.1)
                 replicatedStorage.Remotes.CommF_:InvokeServer("KenTalk2", "Buy")
               end
             end
@@ -8786,8 +8780,8 @@ do
     Callback = function(value115) _G.Auto_Mink = value115 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v350
 
@@ -8808,7 +8802,7 @@ do
 
                 if swanPirate2 then
                   repeat
-                    wait()
+                    task.wait(0.03)
                     index.Kill(swanPirate2, _G.Auto_Mink)
                     local flower3 = GetBP("Flower 3")
 
@@ -8843,8 +8837,8 @@ do
     Callback = function(value116) _G.Auto_Human = value116 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v351, v352, v353, v354
 
@@ -8865,7 +8859,7 @@ do
 
                 if swanPirate3 then
                   repeat
-                    wait()
+                    task.wait(0.03)
                     index.Kill(swanPirate3, _G.Auto_Human)
                     local flower32 = localPlayer.Backpack:FindFirstChild("Flower 3")
 
@@ -8888,7 +8882,7 @@ do
 
             if fajita then
               repeat
-                wait()
+                task.wait(0.03)
                 index.Kill(fajita, _G.Auto_Human)
                 local v355 = fajita.Humanoid.Health <= 0
 
@@ -8903,7 +8897,7 @@ do
 
             if jeremy3 then
               repeat
-                wait()
+                task.wait(0.03)
                 index.Kill(jeremy3, _G.Auto_Human)
                 local v356 = jeremy3.Humanoid.Health <= 0
 
@@ -8918,7 +8912,7 @@ do
 
             if diamond then
               repeat
-                wait()
+                task.wait(0.03)
                 index.Kill(diamond, _G.Auto_Human)
                 local v357 = diamond.Humanoid.Health <= 0
 
@@ -8941,8 +8935,8 @@ do
     Callback = function(value117) _G.Auto_Skypiea = value117 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v358, v359
 
@@ -8963,7 +8957,7 @@ do
 
                 if swanPirate4 then
                   repeat
-                    wait()
+                    task.wait(0.03)
                     index.Kill(swanPirate4, _G.Auto_Skypiea)
                     local flower33 = localPlayer.Backpack:FindFirstChild("Flower 3")
 
@@ -9010,8 +9004,8 @@ do
 end
 
 do
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v360
 
@@ -9034,7 +9028,7 @@ do
 
                 if swanPirate5 then
                   repeat
-                    wait()
+                    task.wait(0.03)
                     index.Kill(swanPirate5, _G.Auto_Fish)
                     local flower34 = localPlayer.Backpack:FindFirstChild("Flower 3")
 
@@ -9069,8 +9063,8 @@ do
     Callback = function(value120) _G.AutoRipIngay = value120 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v361
 
@@ -9079,7 +9073,7 @@ do
 
           if not GetWP("Dark Dagger") or not GetIn("Valkyrie") and ripIndra3 then
             repeat
-              wait()
+              task.wait(0.03)
               index.Kill(ripIndra3, _G.AutoRipIngay)
               local v362 = not _G.AutoRipIngay
 
@@ -9092,7 +9086,7 @@ do
               -1.90943332e-8, 1, 3.8755779e-8, -0.914313197, -1.76180437e-9, -0.405007899
             ))
 
-            wait(0.1)
+            task.wait(0.1)
             _tp(CFrame.new(-5344.822265625, 423.98541259766, -2725.0930175781))
           end
         end
@@ -9131,8 +9125,8 @@ do
     end
   end
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.AutoUnHaki then
         pcall(function()
           local summoner = workspace.Map["Boat Castle"]:FindFirstChild("Summoner")
@@ -9147,7 +9141,7 @@ do
                   AuraSkin(HakiCalculate(value122))
 
                   repeat
-                    wait()
+                    task.wait(0.03)
                     _tp(value122.CFrame)
                     v364 = VaildColor(part) == true or not _G.AutoUnHaki
                   until v364
@@ -9171,8 +9165,8 @@ do
     Callback = function(value123) _G.ChooseWP = value123 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.ChooseWP == "Melee" then
           for _, value124 in pairs(localPlayer.Backpack:GetChildren()) do
@@ -9232,8 +9226,8 @@ do
     Callback = function(value130) Boud = value130 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if Boud then
           local character8 = localPlayer.Character
@@ -9261,21 +9255,21 @@ do
     Callback = function(value132) _G.RaceClickAutov4 = value132 end,
   })
 
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       pcall(function()
         if _G.RaceClickAutov3 then
           repeat
             replicatedStorage.Remotes.CommE:FireServer("ActivateAbility")
-            wait(30)
+            task.wait(30)
           until not _G.RaceClickAutov3
         end
       end)
     end
   end)
 
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       pcall(function()
         if _G.RaceClickAutov4 then
           if localPlayer.Character:FindFirstChild("RaceEnergy") then
@@ -9309,7 +9303,7 @@ do
     Callback = function(value135) _G.Safemode = value135 end,
   })
 
-  spawn(function()
+  task.spawn(function()
     while task.wait(0.1) do
       pcall(function()
         if _G.Safemode then
@@ -9335,7 +9329,7 @@ do
 
   localPlayer.Idled:connect(function()
     virtualUser:Button2Down(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
-    wait(1)
+    task.wait(1)
     virtualUser:Button2Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
   end)
 
@@ -9346,8 +9340,8 @@ do
     Callback = function(value137) _G.DistroyHit = value137 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.DistroyHit then
         pcall(function()
           for _, value138 in pairs(workspace._WorldOrigin:GetChildren()) do
@@ -9367,8 +9361,8 @@ do
     Callback = function(value139) RDeath = value139 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if RDeath then
           if replicatedStorage.Effect.Container:FindFirstChild("Death") then
@@ -9392,8 +9386,8 @@ do
 end
 
 do
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if RemoveDamage then
           replicatedStorage.Assets.GUI.DamageCounter.Enabled = false
@@ -9451,8 +9445,8 @@ do
     Callback = function(value145) _G.Auto_Defense = value145 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.Auto_Melee then
           statsSetings("Melee", pSats)
@@ -9461,8 +9455,8 @@ do
     end
   end)
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.Auto_Sword then
           statsSetings("Sword", pSats)
@@ -9471,8 +9465,8 @@ do
     end
   end)
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.Auto_Gun then
           statsSetings("Gun", pSats)
@@ -9481,8 +9475,8 @@ do
     end
   end)
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.Auto_DevilFruit then
           statsSetings("Devil", pSats)
@@ -9493,8 +9487,8 @@ do
 end
 
 do
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.Auto_Defense then
           statsSetings("Defense", pSats)
@@ -9512,8 +9506,8 @@ do
     Callback = function(value146) _G.Auto_SuperHuman = value146 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.Auto_SuperHuman then
           local value147 = localPlayer.Data.Beli.Value
@@ -9578,8 +9572,8 @@ do
     Callback = function(value149) _G.AutoDeathStep = value149 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.AutoDeathStep then
         pcall(function()
           local libraryKey, v366
@@ -9601,7 +9595,7 @@ do
                 if workspace.Map.IceCastle.Hall.LibraryDoor.PhoeyuDoor.Transparency == 0 then
                   if GetBP("Library Key") then
                     repeat
-                      wait()
+                      task.wait(0.03)
                       _tp(CFrame.new(6371.2001953125, 296.63433837891, -6841.1811523438))
                       local v367 = not _G.AutoDeathStep
 
@@ -9621,7 +9615,7 @@ do
 
                     if awakenedIceAdmiral then
                       repeat
-                        wait()
+                        task.wait(0.03)
                         index.Kill(awakenedIceAdmiral, _G.AutoDeathStep)
                         local v368 = not awakenedIceAdmiral.Parent
 
@@ -9651,8 +9645,8 @@ do
     Callback = function(value150) _G.Auto_SharkMan_Karate = value150 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.Auto_SharkMan_Karate then
         pcall(function()
           local waterKey, v369
@@ -9677,7 +9671,7 @@ do
                   if string.find(commF2:InvokeServer("BuySharkmanKarate"), "keys") then
                     if GetBP("Water Key") then
                       repeat
-                        wait()
+                        task.wait(0.03)
 
                         _tp(CFrame.new(
                           -2604.6958, 239.432526, -10315.1982, 0.0425701365, 0, -0.999093413, 0,
@@ -9702,7 +9696,7 @@ do
 
                   if tideKeeper then
                     repeat
-                      wait()
+                      task.wait(0.03)
                       index.Kill(tideKeeper, _G.Auto_SharkMan_Karate)
                       local v371 = not tideKeeper.Parent
 
@@ -9731,8 +9725,8 @@ do
     Callback = function(value151) _G.Auto_Electric_Claw = value151 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.Auto_Electric_Claw then
         pcall(function()
           local electricClaw
@@ -9752,7 +9746,7 @@ do
             elseif GetBP("Electro") and GetBP("Electro").Level.Value < 400 then
               repeat
                 _G.AutoFarm_Bone = true
-                wait()
+                task.wait(0.03)
                 electricClaw = not _G.Auto_Electric_Claw or GetBP("Electric Claw")
               until electricClaw
 
@@ -9771,8 +9765,8 @@ do
     Callback = function(value152) _G.AutoDragonTalon = value152 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.AutoDragonTalon then
         pcall(function()
           local dragonTalon
@@ -9790,7 +9784,7 @@ do
             elseif GetBP("Dragon Claw") and GetBP("Dragon Claw").Level.Value < 400 then
               repeat
                 _G.AutoFarm_Bone = true
-                wait()
+                task.wait(0.03)
                 dragonTalon = not _G.AutoDragonTalon or GetBP("Dragon Talon")
               until dragonTalon
 
@@ -9809,8 +9803,8 @@ do
     Callback = function(value153) _G.Auto_God_Human = value153 end,
   })
 
-  spawn(function()
-    while wait() do
+  task.spawn(function()
+    while task.wait(0.03) do
       pcall(function()
         if _G.AutoGodHuman then
           if replicatedStorage.Remotes.CommF_:InvokeServer("BuyGodhuman", true)
@@ -9865,8 +9859,8 @@ do
 end
 
 do
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.snaguine then
         pcall(function()
           if not GetBP("Sanguine Art") then
@@ -9957,8 +9951,8 @@ do
   local tushitaYama = v230.CreateSection("Tushita + Yama")
   local v377 = tushitaYama.CreateLabel({ Title = "Elites Process ", Content = "" })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         v377:SetDesc("Elite Procress :  "
           .. replicatedStorage.Remotes.CommF_:InvokeServer("EliteHunter", "Progress"))
@@ -9973,8 +9967,8 @@ do
     Callback = function(value155) _G.FarmEliteHunt = value155 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v378
 
@@ -9999,7 +9993,7 @@ do
                     or string.find(value157.Name, "Deandre"))
                   and index.Alive(value157) then
                   repeat
-                    wait()
+                    task.wait(0.03)
                     index.Kill(value157, _G.FarmEliteHunt)
                     local v379 = not _G.FarmEliteHunt
 
@@ -10026,8 +10020,8 @@ do
     Callback = function(value158) _G.StopWhenChalice = value158 end,
   })
 
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       if _G.StopWhenChalice and _G.FarmEliteHunt then
         pcall(function()
           if GetBP("God's Chalice") or GetBP("Sweet Chalice") or GetBP("Fist of Darkness") then
@@ -10045,8 +10039,8 @@ do
     Callback = function(value159) _G.Auto_Tushita = value159 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v380, v381, v382, v383, v384, v385
 
@@ -10054,7 +10048,7 @@ do
           if workspace.Map.Turtle:FindFirstChild("TushitaGate") then
             if not GetBP("Holy Torch") then
               _tp(CFrame.new(5148.03613, 162.352493, 910.548218))
-              wait(0.7)
+              task.wait(0.7)
             else
               EquipWeapon("Holy Torch")
               task.wait(1)
@@ -10072,7 +10066,7 @@ do
                     <= 10
               until v381
 
-              wait(0.7)
+              task.wait(0.7)
 
               repeat
                 task.wait()
@@ -10087,7 +10081,7 @@ do
                     <= 10
               until v382
 
-              wait(0.7)
+              task.wait(0.7)
 
               repeat
                 task.wait()
@@ -10102,7 +10096,7 @@ do
                     <= 10
               until v383
 
-              wait(0.7)
+              task.wait(0.7)
 
               repeat
                 task.wait()
@@ -10117,7 +10111,7 @@ do
                     <= 10
               until v384
 
-              wait(0.7)
+              task.wait(0.7)
 
               repeat
                 task.wait()
@@ -10161,8 +10155,8 @@ do
     Callback = function(value160) _G.Auto_Yama = value160 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v392
 
@@ -10180,7 +10174,7 @@ do
 
               if ghost then
                 repeat
-                  wait()
+                  task.wait(0.03)
                   index.Kill(ghost, _G.Auto_Yama)
                   local v393 = ghost.Humanoid.Health <= 0
 
@@ -10206,8 +10200,8 @@ do
     Content = "Quest Numbers :",
   })
 
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       if QuestYama_1 == true then
         v394:SetDesc(" Quest Numbers : yama quest 1")
       elseif QuestYama_2 == true then
@@ -10233,8 +10227,8 @@ do
     Callback = function(value161) _G.CDK = value161 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v395
 
@@ -10247,7 +10241,7 @@ do
 
           if cursedSkeletonBoss then
             repeat
-              wait()
+              task.wait(0.03)
 
               if localPlayer.Character:FindFirstChild("Yama")
                 or localPlayer.Backpack:FindFirstChild("Yama") then
@@ -10267,7 +10261,7 @@ do
             until v395
           else
             _tp(CFrame.new(-12318.193359375, 601.95184326172, -6538.662109375))
-            wait(0.5)
+            task.wait(0.5)
             _tp(workspace.Map.Turtle.Cursed.BossDoor.CFrame)
           end
         end
@@ -10282,8 +10276,8 @@ do
     Callback = function(value162) _G.CDK_YM = value162 end,
   })
 
-  spawn(function()
-    while wait() do
+  task.spawn(function()
+    while task.wait(0.03) do
       pcall(function()
         local t1Yama, v397, v398, v399, v400, v401, v402
 
@@ -10338,7 +10332,7 @@ do
                           and value165:FindFirstChild("Humanoid").Health > 0
                           and value165:FindFirstChild("HazeESP") then
                           repeat
-                            wait()
+                            task.wait(0.03)
                             index.Kill(value165, _G.CDK_YM)
                             local v403 = not _G.CDK_YM
 
@@ -10404,7 +10398,7 @@ do
                           - humanoidRootPart.Position).Magnitude
                         < 5
 
-                      wait(2)
+                      task.wait(2)
                       _G.T1Yama = true
                       local v405 = not _G.CDK_YM
 
@@ -10431,7 +10425,7 @@ do
                           - humanoidRootPart.Position).Magnitude
                         < 5
 
-                      wait(2)
+                      task.wait(2)
                       _G.T2Yama = true
                       local t2Yama = _G.T2Yama
 
@@ -10443,7 +10437,7 @@ do
                     until v397
 
                     repeat
-                      wait()
+                      task.wait(0.03)
 
                       repeat
                         task.wait()
@@ -10458,7 +10452,7 @@ do
                           - humanoidRootPart.Position).Magnitude
                         < 5
 
-                      wait(2)
+                      task.wait(2)
                       _G.T3Yama = true
                       local t3Yama = _G.T3Yama
 
@@ -10500,8 +10494,8 @@ do
     end
   end)
 
-  spawn(function()
-    while wait() do
+  task.spawn(function()
+    while task.wait(0.03) do
       pcall(function()
         local v407, hellDimension
 
@@ -10584,17 +10578,17 @@ do
     Callback = function(value171) _G.CDK_TS = value171 end,
   })
 
-  spawn(function()
-    while wait() do
+  task.spawn(function()
+    while task.wait(0.03) do
       pcall(function()
         local v410, doneT1, doneT2, doneT3, v411, v412, v413, v414, v415, v416
 
         if _G.CDK_TS then
           if tostring(replicatedStorage.Remotes.CommF_:InvokeServer("CDKQuest", "OpenDoor"))
             ~= "opened" then
-            wait(0.7)
+            task.wait(0.7)
             replicatedStorage.Remotes.CommF_:InvokeServer("CDKQuest", "OpenDoor")
-            wait(0.3)
+            task.wait(0.3)
             replicatedStorage.Remotes.CommF_:InvokeServer("CDKQuest", "OpenDoor", true)
           elseif replicatedStorage.Remotes.CommF_:InvokeServer(
             "CDKQuest", "Progress"
@@ -10611,7 +10605,7 @@ do
               QuestTushita_3 = false
 
               repeat
-                wait()
+                task.wait(0.03)
                 _tp(CFrame.new(-4602.5107421875, 16.446542739868, -2880.998046875))
                 local cframe14 = CFrame.new(-4602.5107421875, 16.446542739868, -2880.998046875)
                 local v417 = game
@@ -10633,24 +10627,24 @@ do
               if (cframe15.Position
                   - v419:GetService("Players").LocalPlayer.Character.HumanoidRootPart.Position).Magnitude
                 <= 10 then
-                wait(0.7)
+                task.wait(0.7)
 
                 replicatedStorage.Remotes.CommF_:InvokeServer(
                   "CDKQuest", "BoatQuest", workspace.NPCs:FindFirstChild("Luxury Boat Dealer"),
                   "Check"
                 )
 
-                wait(0.5)
+                task.wait(0.5)
 
                 replicatedStorage.Remotes.CommF_:InvokeServer(
                   "CDKQuest", "BoatQuest", workspace.NPCs:FindFirstChild("Luxury Boat Dealer")
                 )
               end
 
-              wait(1)
+              task.wait(1)
 
               repeat
-                wait()
+                task.wait(0.03)
                 _tp(CFrame.new(4001.1853027344, 10.089399337769, -2654.86328125))
                 local cframe16 = CFrame.new(4001.1853027344, 10.089399337769, -2654.86328125)
                 local v420 = game
@@ -10672,24 +10666,24 @@ do
               if (cframe17.Position
                   - v422:GetService("Players").LocalPlayer.Character.HumanoidRootPart.Position).Magnitude
                 <= 10 then
-                wait(0.7)
+                task.wait(0.7)
 
                 replicatedStorage.Remotes.CommF_:InvokeServer(
                   "CDKQuest", "BoatQuest", workspace.NPCs:FindFirstChild("Luxury Boat Dealer"),
                   "Check"
                 )
 
-                wait(0.5)
+                task.wait(0.5)
 
                 replicatedStorage.Remotes.CommF_:InvokeServer(
                   "CDKQuest", "BoatQuest", workspace.NPCs:FindFirstChild("Luxury Boat Dealer")
                 )
               end
 
-              wait(1)
+              task.wait(1)
 
               repeat
-                wait()
+                task.wait(0.03)
                 _tp(CFrame.new(-9530.763671875, 7.2452087402344, -8375.5087890625))
                 local cframe18 = CFrame.new(-9530.763671875, 7.2452087402344, -8375.5087890625)
                 local v423 = game
@@ -10711,21 +10705,21 @@ do
               if (cframe19.Position
                   - v425:GetService("Players").LocalPlayer.Character.HumanoidRootPart.Position).Magnitude
                 <= 10 then
-                wait(0.7)
+                task.wait(0.7)
 
                 replicatedStorage.Remotes.CommF_:InvokeServer(
                   "CDKQuest", "BoatQuest", workspace.NPCs:FindFirstChild("Luxury Boat Dealer"),
                   "Check"
                 )
 
-                wait(0.5)
+                task.wait(0.5)
 
                 replicatedStorage.Remotes.CommF_:InvokeServer(
                   "CDKQuest", "BoatQuest", workspace.NPCs:FindFirstChild("Luxury Boat Dealer")
                 )
               end
 
-              wait(1)
+              task.wait(1)
             elseif tonumber(replicatedStorage.Remotes.CommF_:InvokeServer(
               "CDKQuest", "Progress"
             ).Good) == -4 then
@@ -10734,7 +10728,7 @@ do
               QuestTushita_3 = false
 
               repeat
-                wait()
+                task.wait(0.03)
                 _G.AutoRaidCastle = true
                 local v426 = not _G.CDK_TS
 
@@ -10760,7 +10754,7 @@ do
                       and value172:FindFirstChild("HumanoidRootPart")
                       and value172.Humanoid.Health > 0 then
                       repeat
-                        wait()
+                        task.wait(0.03)
                         index.Kill(value172, _G.CDK_TS)
                         local v427 = not _G.CDK_TS
 
@@ -10795,7 +10789,7 @@ do
 
                 if Ex == 2 then
                   repeat
-                    wait()
+                    task.wait(0.03)
                     players.LocalPlayer.Character.HumanoidRootPart.CFrame = workspace.Map.HeavenlyDimension.Exit.CFrame
                     local v432 = not _G.CDK_TS
 
@@ -10808,10 +10802,10 @@ do
                 end
 
                 repeat
-                  wait()
+                  task.wait(0.03)
 
                   repeat
-                    wait()
+                    task.wait(0.03)
                     _tp(CFrame.new(-22529.6171875, 5275.7739257812, 3873.5712890625))
 
                     for _, value173 in pairs(workspace.Map.HeavenlyDimension:GetDescendants()) do
@@ -10823,16 +10817,16 @@ do
                     -22529.6171875, 5275.7739257812, 3873.5712890625
                   ).Position - players.LocalPlayer.Character.HumanoidRootPart.Position).Magnitude < 5
 
-                  wait(2)
+                  task.wait(2)
                   _G.DoneT1 = true
                   doneT1 = not _G.CDK_TS or _G.DoneT1
                 until doneT1
 
                 repeat
-                  wait()
+                  task.wait(0.03)
 
                   repeat
-                    wait()
+                    task.wait(0.03)
                     _tp(CFrame.new(-22637.291015625, 5281.365234375, 3749.2885742188))
 
                     for _, value174 in pairs(workspace.Map.HeavenlyDimension:GetDescendants()) do
@@ -10844,13 +10838,13 @@ do
                     -22637.291015625, 5281.365234375, 3749.2885742188
                   ).Position - players.LocalPlayer.Character.HumanoidRootPart.Position).Magnitude < 5
 
-                  wait(2)
+                  task.wait(2)
                   _G.DoneT2 = true
                   doneT2 = _G.DoneT2 or _G.CDK_TS == false
                 until doneT2
 
                 repeat
-                  wait()
+                  task.wait(0.03)
 
                   repeat
                     task.wait()
@@ -10865,7 +10859,7 @@ do
                     -22791.14453125, 5277.1655273438, 3764.5700683594
                   ).Position - players.LocalPlayer.Character.HumanoidRootPart.Position).Magnitude < 5
 
-                  wait(2)
+                  task.wait(2)
                   _G.DoneT3 = true
                   doneT3 = _G.DoneT3 or _G.CDK_TS == false
                 until doneT3
@@ -10880,7 +10874,7 @@ do
                       and value176:FindFirstChild("Humanoid")
                       and value176:FindFirstChild("Humanoid").Health > 0 then
                       repeat
-                        wait()
+                        task.wait(0.03)
                         index.Kill(value176, _G.CDK_TS)
                         local v433 = not _G.CDK_TS
 
@@ -10925,8 +10919,8 @@ do
 end
 
 do
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.Tp_LgS then
         pcall(function()
           for _, value178 in pairs(replicatedStorage.NPCs:GetChildren()) do
@@ -10948,8 +10942,8 @@ do
     Callback = function(value179) _G.AutoPole = value179 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.AutoPole then
         pcall(function()
           local thunderGod = GetConnectionEnemies("Thunder God")
@@ -10979,8 +10973,8 @@ do
     Callback = function(value180) _G.AutoPoleV2 = value180 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.AutoPoleV2 then
           if not GetBP("Pole (1st Form)") then
@@ -11012,7 +11006,7 @@ do
 
             if localPlayer.Data.Fragments.Value >= 5000 then
               replicatedStorage.Remotes.CommF_:InvokeServer("Thunder God", "Talk")
-              wait(0.1)
+              task.wait(0.1)
               replicatedStorage.Remotes.CommF_:InvokeServer("Thunder God", "Sure")
             end
           elseif replicatedStorage.Remotes.CommF_:InvokeServer("Awakener", "Check") == nil
@@ -11044,8 +11038,8 @@ do
     Callback = function(value181) _G.AutoLawKak = value181 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.AutoLawKak then
         pcall(function()
           local order = GetConnectionEnemies("Order")
@@ -11091,8 +11085,8 @@ do
     Callback = function(value182) _G.AutoSaw = value182 end,
   })
 
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       pcall(function()
         local v438
 
@@ -11120,8 +11114,8 @@ do
     Callback = function(value183) _G.AutoSaber = value183 end,
   })
 
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       pcall(function()
         local autoSaber2 = _G.AutoSaber and localPlayer.Data.Level.Value >= 200
           and not localPlayer.Backpack:FindFirstChild("Saber")
@@ -11138,17 +11132,17 @@ do
                 0.928667724, -4.39869794e-8, 0.37091279
               ).Position - localPlayer.Character.HumanoidRootPart.Position).Magnitude <= 100 then
                 _tp(localPlayer.Character.HumanoidRootPart.CFrame)
-                wait(0.5)
+                task.wait(0.5)
                 localPlayer.Character.HumanoidRootPart.CFrame = workspace.Map.Jungle.QuestPlates.Plate1.Button.CFrame
-                wait(0.5)
+                task.wait(0.5)
                 localPlayer.Character.HumanoidRootPart.CFrame = workspace.Map.Jungle.QuestPlates.Plate2.Button.CFrame
-                wait(0.5)
+                task.wait(0.5)
                 localPlayer.Character.HumanoidRootPart.CFrame = workspace.Map.Jungle.QuestPlates.Plate3.Button.CFrame
-                wait(0.5)
+                task.wait(0.5)
                 localPlayer.Character.HumanoidRootPart.CFrame = workspace.Map.Jungle.QuestPlates.Plate4.Button.CFrame
-                wait(0.5)
+                task.wait(0.5)
                 localPlayer.Character.HumanoidRootPart.CFrame = workspace.Map.Jungle.QuestPlates.Plate5.Button.CFrame
-                wait(0.5)
+                task.wait(0.5)
               else
                 _tp(CFrame.new(
                   -1612.55884, 36.9774132, 148.719543, 0.37091279, 3.0717151e-9, -0.928667724,
@@ -11183,15 +11177,15 @@ do
               "ProQuestProgress", "SickMan"
             ) ~= 0 then
               replicatedStorage.Remotes.CommF_:InvokeServer("ProQuestProgress", "GetCup")
-              wait(0.5)
+              task.wait(0.5)
               EquipWeapon("Cup")
-              wait(0.5)
+              task.wait(0.5)
 
               replicatedStorage.Remotes.CommF_:InvokeServer(
                 "ProQuestProgress", "FillCup", localPlayer.Character.Cup
               )
 
-              wait(0.1)
+              task.wait(0.1)
               replicatedStorage.Remotes.CommF_:InvokeServer("ProQuestProgress", "SickMan")
             elseif replicatedStorage.Remotes.CommF_:InvokeServer(
               "ProQuestProgress", "RichSon"
@@ -11264,8 +11258,8 @@ do
     Callback = function(value186) _G.AutoColShad = value186 end,
   })
 
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       if _G.AutoColShad then
         pcall(function()
           local cyborg = GetConnectionEnemies("Cyborg")
@@ -11295,7 +11289,7 @@ do
     Callback = function(value187) _G.AutoGetUsoap = value187 end,
   })
 
-  spawn(function()
+  task.spawn(function()
     while task.wait(0.1) do
       pcall(function()
         local v443
@@ -11335,8 +11329,8 @@ do
     Callback = function(value189) _G.Greybeard = value189 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.Greybeard then
         pcall(function()
           local v445
@@ -11349,7 +11343,7 @@ do
 
             if greybeard then
               repeat
-                wait()
+                task.wait(0.03)
                 index.Kill(greybeard, _G.Greybeard)
                 local v446 = _G.Greybeard == false
 
@@ -11372,8 +11366,8 @@ do
     Callback = function(value190) _G.WardenBoss = value190 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.WardenBoss then
         pcall(function()
           local chiefWarden = GetConnectionEnemies("Chief Warden")
@@ -11381,7 +11375,7 @@ do
 
           if chiefWarden then
             repeat
-              wait()
+              task.wait(0.03)
               index.Kill(chiefWarden, _G.WardenBoss)
               local v448 = _G.WardenBoss == false
 
@@ -11407,8 +11401,8 @@ do
     Callback = function(value191) _G.MarinesCoat = value191 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.MarinesCoat then
         pcall(function()
           local viceAdmiral = GetConnectionEnemies("Vice Admiral")
@@ -11416,7 +11410,7 @@ do
 
           if viceAdmiral then
             repeat
-              wait()
+              task.wait(0.03)
               index.Kill(viceAdmiral, _G.MarinesCoat)
               local v450 = _G.MarinesCoat == false
 
@@ -11440,8 +11434,8 @@ do
 end
 
 do
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.SwanCoat then
         pcall(function()
           local swan = GetConnectionEnemies("Swan")
@@ -11449,7 +11443,7 @@ do
 
           if swan then
             repeat
-              wait()
+              task.wait(0.03)
               index.Kill(swan, _G.SwanCoat)
               local v452 = _G.SwanCoat == false
 
@@ -11476,11 +11470,11 @@ do
     Callback = function(value193) _G.IceBossRen = value193 end,
   })
 
-  spawn(function()
+  task.spawn(function()
     pcall(function()
       local v453
 
-      while wait(0.1) do
+      while task.wait(0.1) do
         if _G.IceBossRen then
           local awakenedIceAdmiral2 = GetConnectionEnemies("Awakened Ice Admiral")
 
@@ -11510,8 +11504,8 @@ do
     Callback = function(value194) _G.KeysRen = value194 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v455
 
@@ -11519,7 +11513,7 @@ do
           if localPlayer.Backpack:FindFirstChild(v1[3])
             or localPlayer.Character:FindFirstChild(v1[3]) then
             EquipWeapon(v1[3])
-            wait(0.1)
+            task.wait(0.1)
             _tp(CFrame.new(6571.1201171875, 299.23028564453, -6967.841796875))
           else
             local instance38 = GetConnectionEnemies(v1)
@@ -11551,8 +11545,8 @@ do
     Callback = function(value195) _G.AutoTridentW2 = value195 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v456
 
@@ -11583,8 +11577,8 @@ do
     Callback = function(value196) _G.LongsWord = value196 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v458
 
@@ -11615,8 +11609,8 @@ do
     Callback = function(value197) _G.BlackSpikey = value197 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.BlackSpikey then
         pcall(function()
           local jeremy4 = GetConnectionEnemies("Jeremy")
@@ -11624,7 +11618,7 @@ do
 
           if jeremy4 then
             repeat
-              wait()
+              task.wait(0.03)
               index.Kill(jeremy4, _G.BlackSpikey)
               local v461 = _G.BlackSpikey == false
 
@@ -11646,8 +11640,8 @@ do
     Callback = function(value198) _G.DarkBladev3 = value198 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local world2 = _G.DarkBladev3 and World2
         local v462
@@ -11662,7 +11656,7 @@ do
               _tp(CFrame.new(3677.08203125, 62.751937866211, -3144.8332519531))
             elseif GetConnectionEnemies("Darkbeard") and GetBP("Fist of Darkness") >= 1 then
               repeat
-                wait()
+                task.wait(0.03)
                 _tp(CFrame.new(-5719.3637695312, 48.505905151367, -782.97595214844))
                 local v463 = not _G.DarkBladev3
 
@@ -11690,8 +11684,8 @@ do
     Callback = function(value199) _G.AutoEcBoss = value199 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v464
 
@@ -11703,7 +11697,7 @@ do
 
             if cursedCaptain then
               repeat
-                wait()
+                task.wait(0.03)
                 index.Kill(cursedCaptain, _G.AutoEcBoss)
                 local v465 = not _G.AutoEcBoss
 
@@ -11715,7 +11709,7 @@ do
                 923.21252441406, 126.9760055542, 32852.83203125
               ))
 
-              wait(0.5)
+              task.wait(0.5)
               _tp(CFrame.new(916.928589, 181.092773, 33422))
             end
           end
@@ -11731,8 +11725,8 @@ do
     Callback = function(value200) _G.Auto_Def_DarkCoat = value200 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.Auto_Def_DarkCoat then
         pcall(function()
           local fistOfDarkness = GetBP("Fist of Darkness")
@@ -11747,7 +11741,7 @@ do
 
             if darkbeard then
               repeat
-                wait()
+                task.wait(0.03)
                 index.Kill(darkbeard, _G.Auto_Def_DarkCoat)
                 local v467 = _G.Auto_Def_DarkCoat == false
 
@@ -11757,7 +11751,7 @@ do
             end
           elseif not GetBP("Fist of Darkness") and not GetConnectionEnemies("Darkbeard") then
             repeat
-              wait(0.1)
+              task.wait(0.1)
               _G.AutoFarmChest = true
               local v468 = not _G.Auto_Def_DarkCoat
 
@@ -11781,8 +11775,8 @@ do
     Callback = function(value201) _G.Auto_DonAcces = value201 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.Auto_DonAcces then
         pcall(function()
           if replicatedStorage.Remotes.CommF_:InvokeServer("GetUnlockables").FlamingoAccess
@@ -11849,8 +11843,8 @@ do
 end
 
 do
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       if _G.Auto_SwanGG then
         pcall(function()
           local donSwan2 = GetConnectionEnemies("Don Swan")
@@ -11858,7 +11852,7 @@ do
 
           if donSwan2 then
             repeat
-              wait()
+              task.wait(0.03)
               index.Kill(donSwan2, _G.Auto_SwanGG)
               local v474 = _G.Auto_SwanGG == false
 
@@ -11882,8 +11876,8 @@ do
     Callback = function(value207) _G.AutoBigmom = value207 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.AutoBigmom then
         pcall(function()
           local cakeQueen = GetConnectionEnemies("Cake Queen")
@@ -11913,8 +11907,8 @@ do
     Callback = function(value208) _G.Auto_Cavender = value208 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v477
 
@@ -11923,7 +11917,7 @@ do
 
           if beautifulPirate then
             repeat
-              wait()
+              task.wait(0.03)
               index.Kill(beautifulPirate, _G.Auto_Cavender)
               v477 = not _G.Auto_Cavender or beautifulPirate.Humanoid.Health <= 0
             until v477
@@ -11942,8 +11936,8 @@ do
     Callback = function(value209) _G.TwinHook = value209 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v478
 
@@ -11952,7 +11946,7 @@ do
 
           if captainElephant5 then
             repeat
-              wait()
+              task.wait(0.03)
               index.Kill(captainElephant5, _G.TwinHook)
               v478 = not _G.TwinHook or captainElephant5.Humanoid.Health <= 0
             until v478
@@ -11961,7 +11955,7 @@ do
               -12471.1699, 374.9402, -7551.6777
             ))
 
-            wait(0.2)
+            task.wait(0.2)
             _tp(CFrame.new(-13376.7578, 433.2869, -8071.3926))
           end
         end
@@ -11976,16 +11970,16 @@ do
     Callback = function(value210) _G.AutoSerpentBow = value210 end,
   })
 
-  spawn(function()
+  task.spawn(function()
     local v479
 
-    while wait(0.1) do
+    while task.wait(0.1) do
       if _G.AutoSerpentBow then
         local hydraLeader2 = GetConnectionEnemies("Hydra Leader")
 
         if hydraLeader2 then
           repeat
-            wait()
+            task.wait(0.03)
             index.Kill(hydraLeader2, _G.AutoSerpentBow)
             local v480 = not _G.AutoSerpentBow
 
@@ -12006,8 +12000,8 @@ do
     Callback = function(value211) _G.AutoKilo = value211 end,
   })
 
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       if _G.AutoKilo then
         pcall(function()
           local kiloAdmiral2 = GetConnectionEnemies("Kilo Admiral")
@@ -12041,8 +12035,8 @@ do
 
   local v483 = seaEventSettingSail.CreateLabel({ Title = " Spy Status ", Content = "" })
 
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       pcall(function()
         local commF3 = replicatedStorage.Remotes.CommF_
         local match2 = string.match(commF3:InvokeServer("InfoLeviathan", "1"), "%d+")
@@ -12072,9 +12066,9 @@ do
     Content = "",
   })
 
-  spawn(function()
+  task.spawn(function()
     pcall(function()
-      while wait(0.2) do
+      while task.wait(0.2) do
         if workspace._WorldOrigin.Locations:FindFirstChild("Frozen Dimension") then
           v484:SetDesc(" Flozen Dimension : True")
         else
@@ -12091,8 +12085,8 @@ do
     Callback = function(value212) _G.FrozenTP = value212 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.FrozenTP then
         pcall(function()
           if workspace.Map:FindFirstChild("LeviathanGate") then
@@ -12111,8 +12105,8 @@ do
     Callback = function(value213) _G.SailBoat_Hydra = value213 end,
   })
 
-  spawn(function()
-    while wait() do
+  task.spawn(function()
+    while task.wait(0.03) do
       if _G.SailBoat_Hydra then
         pcall(function()
           local v485 = CheckBoat()
@@ -12131,7 +12125,7 @@ do
               _tp(v485.VehicleSeat.CFrame * CFrame.new(0, 1, 0))
             else
               repeat
-                wait()
+                task.wait(0.03)
 
                 if CheckEnemiesBoat() or CheckPirateGrandBrigade() or CheckTerrorShark() then
                   _tp(CFrame.new(5433, 150, 290))
@@ -12187,8 +12181,8 @@ do
 end
 
 do
-  spawn(function()
-    while wait() do
+  task.spawn(function()
+    while task.wait(0.03) do
       if _G.SailBoats then
         pcall(function()
           local v488 = CheckBoat()
@@ -12241,7 +12235,7 @@ do
                 end
 
                 repeat
-                  wait()
+                  task.wait(0.03)
 
                   if not _G.FishBoat and CheckEnemiesBoat()
                     or not _G.PGB and CheckPirateGrandBrigade()
@@ -12291,8 +12285,8 @@ do
     end
   end)
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         for _, value217 in pairs(workspace.Boats:GetChildren()) do
           for _, value218 in pairs(workspace.Boats[value217.Name]:GetDescendants()) do
@@ -12377,8 +12371,8 @@ do
 end
 
 do
-  spawn(function()
-    while wait() do
+  task.spawn(function()
+    while task.wait(0.03) do
       pcall(function()
         local v494
 
@@ -12505,7 +12499,7 @@ do
                 repeat
                   task.wait()
 
-                  spawn(function()
+                  task.spawn(function()
                     local v510 = game
 
                     _tp(CFrame.new(value233.HumanoidRootPart.Position.X, v510:GetService("Workspace").Map["WaterBase-Plane"].Position.Y
@@ -12528,18 +12522,18 @@ do
                       Useskills("Melee", "X")
                       Useskills("Melee", "C")
 
-                      wait(0.1)
+                      task.wait(0.1)
 
                       Useskills("Sword", "Z")
                       Useskills("Sword", "X")
 
-                      wait(0.1)
+                      task.wait(0.1)
 
                       Useskills("Blox Fruit", "Z")
                       Useskills("Blox Fruit", "X")
                       Useskills("Blox Fruit", "C")
 
-                      wait(0.1)
+                      task.wait(0.1)
 
                       Useskills("Gun", "Z")
                       Useskills("Gun", "X")
@@ -12569,7 +12563,7 @@ do
                 repeat
                   task.wait()
 
-                  spawn(function()
+                  task.spawn(function()
                     local v513 = game
 
                     _tp(CFrame.new(value234.HumanoidRootPart.Position.X, v513:GetService("Workspace").Map["WaterBase-Plane"].Position.Y
@@ -12591,18 +12585,18 @@ do
                       Useskills("Melee", "X")
                       Useskills("Melee", "C")
 
-                      wait(0.1)
+                      task.wait(0.1)
 
                       Useskills("Sword", "Z")
                       Useskills("Sword", "X")
 
-                      wait(0.1)
+                      task.wait(0.1)
 
                       Useskills("Blox Fruit", "Z")
                       Useskills("Blox Fruit", "X")
                       Useskills("Blox Fruit", "C")
 
-                      wait(0.1)
+                      task.wait(0.1)
 
                       Useskills("Gun", "Z")
                       Useskills("Gun", "X")
@@ -12631,7 +12625,7 @@ do
                 repeat
                   task.wait()
 
-                  spawn(function()
+                  task.spawn(function()
                     if value235.Name == "FishBoat" then
                       _tp(value235.Engine.CFrame * CFrame.new(0, -50, -25))
                     end
@@ -12652,18 +12646,18 @@ do
                       Useskills("Melee", "X")
                       Useskills("Melee", "C")
 
-                      wait(0.1)
+                      task.wait(0.1)
 
                       Useskills("Sword", "Z")
                       Useskills("Sword", "X")
 
-                      wait(0.1)
+                      task.wait(0.1)
 
                       Useskills("Blox Fruit", "Z")
                       Useskills("Blox Fruit", "X")
                       Useskills("Blox Fruit", "C")
 
-                      wait(0.1)
+                      task.wait(0.1)
 
                       Useskills("Gun", "Z")
                       Useskills("Gun", "X")
@@ -12692,7 +12686,7 @@ do
                 repeat
                   task.wait()
 
-                  spawn(function()
+                  task.spawn(function()
                     if value236.Name == "PirateBrigade" then
                       _tp(value236.Engine.CFrame * CFrame.new(0, -30, -10))
                     elseif value236.Name == "PirateGrandBrigade" then
@@ -12715,18 +12709,18 @@ do
                       Useskills("Melee", "X")
                       Useskills("Melee", "C")
 
-                      wait(0.1)
+                      task.wait(0.1)
 
                       Useskills("Sword", "Z")
                       Useskills("Sword", "X")
 
-                      wait(0.1)
+                      task.wait(0.1)
 
                       Useskills("Blox Fruit", "Z")
                       Useskills("Blox Fruit", "X")
                       Useskills("Blox Fruit", "C")
 
-                      wait(0.1)
+                      task.wait(0.1)
 
                       Useskills("Gun", "Z")
                       Useskills("Gun", "X")
@@ -12751,8 +12745,8 @@ do
   local kitsuneIslandEvent = v231.CreateSection("Kitsune Island / Event")
   local v519 = kitsuneIslandEvent.CreateLabel({ Title = " Kitsune Island Status ", Content = "" })
 
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       if workspace.Map:FindFirstChild("KitsuneIsland")
         or workspace._WorldOrigin.Locations:FindFirstChild("Kitsune Island") then
         v519:SetDesc(" Kitsune Island : True")
@@ -12769,8 +12763,8 @@ do
     Callback = function(value237) _G.AutofindKitIs = value237 end,
   })
 
-  spawn(function()
-    while wait() do
+  task.spawn(function()
+    while task.wait(0.03) do
       if _G.AutofindKitIs then
         pcall(function()
           local locations = workspace._WorldOrigin.Locations
@@ -12793,7 +12787,7 @@ do
               local cframe23 = CFrame.new(-10000000, 31, 37016.25)
 
               repeat
-                wait()
+                task.wait(0.03)
 
                 if CheckEnemiesBoat() or CheckTerrorShark() or CheckPirateGrandBrigade() then
                   _tp(CFrame.new(-10000000, 150, 37016.25))
@@ -12831,8 +12825,8 @@ do
     Callback = function(value238) _G.tweenShrine = value238 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.tweenShrine then
         pcall(function()
           local kitsuneIsland2 = workspace.Map:FindFirstChild("KitsuneIsland")
@@ -12849,7 +12843,7 @@ do
                 replicatedStorage.Modules.Net:FindFirstChild("RE/TouchKitsuneStatue"):FireServer()
 
                 repeat
-                  wait()
+                  task.wait(0.03)
                   _tp(value239.CFrame * CFrame.new(0, 2, 0))
                   v522 = _G.tweenShrine == false or not kitsuneIsland2
                 until v522
@@ -12871,8 +12865,8 @@ do
     Callback = function(value240) _G.Collect_Ember = value240 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.Collect_Ember then
         pcall(function()
           if workspace:WaitForChild("AttachedAzureEmber")
@@ -12896,8 +12890,8 @@ do
     Callback = function(value241) _G.Trade_Ember = value241 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.Trade_Ember then
         pcall(function()
           if workspace._WorldOrigin.Locations:FindFirstChild("Kitsune Island", true) then
@@ -12928,8 +12922,8 @@ do
   FullMOOn = mysticIslandFullMoon.CreateLabel({ Title = " FullMoon Status ", Content = "" })
   Ismirage = mysticIslandFullMoon.CreateLabel({ Title = " Mirage Island Status ", Content = "" })
 
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       if workspace.Map:FindFirstChild("MysticIsland")
         or workspace._WorldOrigin.Locations:FindFirstChild("Mirage Island") then
         Ismirage:SetDesc(" Mirage Island : True")
@@ -12939,8 +12933,8 @@ do
     end
   end)
 
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       pcall(function()
         moon8 = "http://www.roblox.com/asset/?id=9709150401"
         moon7 = "http://www.roblox.com/asset/?id=9709150086"
@@ -12980,8 +12974,8 @@ do
     Callback = function(value242) _G.FindMirage = value242 end,
   })
 
-  spawn(function()
-    while wait() do
+  task.spawn(function()
+    while task.wait(0.03) do
       if _G.FindMirage then
         pcall(function()
           local locations2 = workspace._WorldOrigin.Locations
@@ -13002,7 +12996,7 @@ do
               _tp(v525.VehicleSeat.CFrame * CFrame.new(0, 1, 0))
             else
               repeat
-                wait()
+                task.wait(0.03)
                 local cframe25 = CFrame.new(-10000000, 31, 37016.25)
 
                 if CheckEnemiesBoat() or CheckTerrorShark() or CheckPirateGrandBrigade() then
@@ -13040,8 +13034,8 @@ do
     Callback = function(value243) _G.HighestMirage = value243 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.HighestMirage then
         pcall(function()
           if workspace._WorldOrigin.Locations:FindFirstChild("Mirage Island", true) then
@@ -13059,9 +13053,9 @@ do
     Callback = function(value244) _G.TPGEAR = value244 end,
   })
 
-  spawn(function()
+  task.spawn(function()
     pcall(function()
-      while wait(0.1) do
+      while task.wait(0.1) do
         if _G.TPGEAR then
           for _, value245 in pairs(workspace.Map:FindFirstChild("MysticIsland"):GetChildren()) do
             if value245.Name == "Part" and value245.ClassName == "MeshPart" then
@@ -13080,9 +13074,9 @@ do
     Callback = function(value246) _G.can = value246 end,
   })
 
-  spawn(function()
+  task.spawn(function()
     pcall(function()
-      while wait(0.1) do
+      while task.wait(0.1) do
         if _G.can then
           for _, value247 in pairs(workspace.Map:FindFirstChild("MysticIsland"):GetChildren()) do
             if value247.Name == "Part" then
@@ -13105,8 +13099,8 @@ do
     Callback = function(value248) _G.Addealer = value248 end,
   })
 
-  spawn(function()
-    while wait() do
+  task.spawn(function()
+    while task.wait(0.03) do
       if _G.Addealer then
         pcall(function()
           for _, value249 in pairs(replicatedStorage.NPCs:GetChildren()) do
@@ -13128,8 +13122,8 @@ do
 end
 
 do
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       if _G.FarmChestM then
         pcall(function()
           if workspace.Map.MysticIsland.Chests:FindFirstChild("DiamondChest")
@@ -13170,8 +13164,8 @@ do
   local skullGuitarsMisc = v232.CreateSection("Skull Guitars / Misc")
   local v528 = skullGuitarsMisc.CreateLabel({ Title = " Skull Guitar Quests ", Content = "" })
 
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       pcall(function()
         if Quest1 == true then
           v528:SetDesc(" Quest Number : Quest1")
@@ -13198,7 +13192,7 @@ do
   })
 
   task.spawn(function()
-    while wait() do
+    while task.wait(0.03) do
       if _G.Auto_Soul_Guitar then
         pcall(function()
           local livingZombie = GetConnectionEnemies("Living Zombie")
@@ -13273,12 +13267,12 @@ do
     end
   end
 
-  spawn(function()
+  task.spawn(function()
     repeat
       task.wait()
     until _G.Auto_Soul_Guitar
 
-    while wait(0.1) do
+    while task.wait(0.1) do
       pcall(function()
         local v529, v530, v531, v532, v533, v534, v535, v536, v537, v538, v539, v540
 
@@ -13351,7 +13345,7 @@ do
               _tp(CFrame.new(-9532.8232421875, 6.471667766571, 6078.068359375))
 
               repeat
-                wait()
+                task.wait(0.03)
                 v529 = getRT(1)
                 v530 = getT(1)
 
@@ -13361,7 +13355,7 @@ do
               until v529 == v530
 
               repeat
-                wait()
+                task.wait(0.03)
                 v531 = getRT(2)
                 v532 = getT(3)
 
@@ -13371,7 +13365,7 @@ do
               until v531 == v532
 
               repeat
-                wait()
+                task.wait(0.03)
                 v533 = getRT(3)
                 v534 = getT(4)
 
@@ -13381,7 +13375,7 @@ do
               until v533 == v534
 
               repeat
-                wait()
+                task.wait(0.03)
                 v535 = getRT(4)
                 v536 = getT(7)
 
@@ -13391,7 +13385,7 @@ do
               until v535 == v536
 
               repeat
-                wait()
+                task.wait(0.03)
                 v537 = getRT(5)
                 v538 = getT(10)
 
@@ -13401,7 +13395,7 @@ do
               until v537 == v538
 
               repeat
-                wait()
+                task.wait(0.03)
 
                 fireclickdetector(workspace.Map["Haunted Castle"].Tablet.Segment2:FindFirstChild("ClickDetector"))
                 fireclickdetector(workspace.Map["Haunted Castle"].Tablet.Segment5:FindFirstChild("ClickDetector"))
@@ -13461,8 +13455,8 @@ do
     Callback = function(value253) _G.AutoMatSoul = value253 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local autoMatSoul2 = _G.AutoMatSoul and GetWP("Skull Guitar") == false
         local v543, autoMatSoul3, v544
@@ -13585,7 +13579,7 @@ do
     while task.wait() do
       if LookM then
         MoveCamtoMoon()
-        wait(0.1)
+        task.wait(0.1)
         replicatedStorage.Remotes.CommE:FireServer("ActivateAbility")
       end
     end
@@ -13594,9 +13588,9 @@ do
   local trialsQuestsMiscV4 = v232.CreateSection("Trials Quests / Misc V4")
   local v547 = trialsQuestsMiscV4.CreateLabel({ Title = " Tiers V4 Status ", Content = "" })
 
-  spawn(function()
+  task.spawn(function()
     pcall(function()
-      while wait(0.2) do
+      while task.wait(0.2) do
         v547:SetDesc(" Tiers - V4  :" .. " " .. localPlayer.Data.Race.C.Value)
       end
     end)
@@ -13609,8 +13603,8 @@ do
     Callback = function(value255) _G.Lver = value255 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.Lver then
         pcall(function()
           for _, value256 in pairs(workspace.Map["Temple of Time"]:GetDescendants()) do
@@ -13630,8 +13624,8 @@ do
     Callback = function(value257) _G.AcientOne = value257 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v548
 
@@ -13648,7 +13642,7 @@ do
 
               if instance42 then
                 repeat
-                  wait()
+                  task.wait(0.03)
                   index.Kill(instance42, _G.AcientOne)
                   local v550 = _G.AcientOne == false
 
@@ -13707,8 +13701,8 @@ do
     Callback = function(value258) _G.TPDoor = value258 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.TPDoor then
           if tostring(localPlayer.Data.Race.Value) == "Mink" then
@@ -13759,8 +13753,8 @@ do
     end
   end
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.Complete_Trials then
           if tostring(localPlayer.Data.Race.Value) == "Mink" then
@@ -13771,8 +13765,8 @@ do
     end
   end)
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v554
 
@@ -13782,7 +13776,7 @@ do
               repeat
                 task.wait()
 
-                spawn(function()
+                task.spawn(function()
                   local tp = _tp
                   local new2 = CFrame.new
                   local v555 = GetSeaBeastTrial()
@@ -13801,18 +13795,18 @@ do
                 Useskills("Melee", "X")
                 Useskills("Melee", "C")
 
-                wait(0.1)
+                task.wait(0.1)
 
                 Useskills("Sword", "Z")
                 Useskills("Sword", "X")
 
-                wait(0.1)
+                task.wait(0.1)
 
                 Useskills("Blox Fruit", "Z")
                 Useskills("Blox Fruit", "X")
                 Useskills("Blox Fruit", "C")
 
-                wait(0.1)
+                task.wait(0.1)
 
                 Useskills("Gun", "Z")
                 Useskills("Gun", "X")
@@ -13826,8 +13820,8 @@ do
     end
   end)
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.Complete_Trials then
           if tostring(localPlayer.Data.Race.Value) == "Cyborg" then
@@ -13838,8 +13832,8 @@ do
     end
   end)
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.Complete_Trials then
           if tostring(localPlayer.Data.Race.Value) == "Skypiea" then
@@ -13850,8 +13844,8 @@ do
     end
   end)
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v557
 
@@ -13862,7 +13856,7 @@ do
 
             if instance43 then
               repeat
-                wait()
+                task.wait(0.03)
                 index.Kill(instance43, _G.Complete_Trials)
                 local v558 = _G.Complete_Trials == false
 
@@ -13885,7 +13879,7 @@ do
 end
 
 do
-  spawn(function()
+  task.spawn(function()
     while task.wait(0.1) do
       pcall(function()
         local v559
@@ -13934,8 +13928,8 @@ do
     end
   end
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.Dojoo then
         pcall(function()
           local invokeServer2 = replicatedStorage.Modules.Net:FindFirstChild("RF/InteractDragonQuest"):InvokeServer(unpack({
@@ -14125,8 +14119,8 @@ do
     end
   end
 
-  spawn(function()
-    while wait() do
+  task.spawn(function()
+    while task.wait(0.03) do
       if _G.FarmBlazeEM then
         pcall(function()
           local v574, v575, _, v576 = checkQuesta()
@@ -14136,7 +14130,7 @@ do
             if v576 == 1 then
               if v575 == "Hydra Enforcer" or v575 == "Venomous Assailant" then
                 repeat
-                  wait()
+                  task.wait(0.03)
 
                   DragonMobClear(
                     true, v575, CFrame.new(4620.6157226562, 1002.2954711914, 399.08688354492)
@@ -14151,9 +14145,9 @@ do
             elseif v576 == 2 then
               if workspace.Map.Waterfall.IslandModel:FindFirstChild("Meshes/bambootree", true) then
                 repeat
-                  wait()
+                  task.wait(0.03)
 
-                  spawn(function()
+                  task.spawn(function()
                     _tp(workspace.Map.Waterfall.IslandModel:FindFirstChild(
                       "Meshes/bambootree", true
                     ).CFrame * CFrame.new(4, 0, 0))
@@ -14170,18 +14164,18 @@ do
                     Useskills("Melee", "X")
                     Useskills("Melee", "C")
 
-                    wait(0.5)
+                    task.wait(0.5)
 
                     Useskills("Sword", "Z")
                     Useskills("Sword", "X")
 
-                    wait(0.5)
+                    task.wait(0.5)
 
                     Useskills("Blox Fruit", "Z")
                     Useskills("Blox Fruit", "X")
                     Useskills("Blox Fruit", "C")
 
-                    wait(0.5)
+                    task.wait(0.5)
 
                     Useskills("Gun", "Z")
                     Useskills("Gun", "X")
@@ -14203,8 +14197,8 @@ do
     end
   end)
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.FarmBlazeEM then
         pcall(function()
           if workspace.EmberTemplate:FindFirstChild("Part") then
@@ -14230,8 +14224,8 @@ do
     Callback = function(value268) _G.UPGDrago = value268 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.UPGDrago then
           if GetQuestDracoLevel() == false then
@@ -14261,15 +14255,15 @@ do
     Callback = function(value269) _G.DragoV1 = value269 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v581
 
         if _G.DragoV1 then
           if GetM("Dragon Egg") <= 0 then
             repeat
-              wait()
+              task.wait(0.03)
 
               _G.Prehis_Find = true
               _G.Prehis_Skills = true
@@ -14294,17 +14288,17 @@ do
     Callback = function(value270) _G.AutoFireFlowers = value270 end,
   })
 
-  spawn(function()
+  task.spawn(function()
     local v582
 
-    while wait(0.1) do
+    while task.wait(0.1) do
       if _G.AutoFireFlowers then
         local fireFlowers = workspace:FindFirstChild("FireFlowers")
         local forestPirate3 = GetConnectionEnemies("Forest Pirate")
 
         if forestPirate3 then
           repeat
-            wait()
+            task.wait(0.03)
             index.Kill(forestPirate3, _G.AutoFireFlowers)
             local v583 = not _G.AutoFireFlowers
 
@@ -14325,7 +14319,7 @@ do
               if (position7 - players.LocalPlayer.Character.HumanoidRootPart.Position).Magnitude
                 <= 100 then
                 virtualInputManager:SendKeyEvent(true, "E", false, game)
-                wait(1.5)
+                task.wait(1.5)
                 virtualInputManager:SendKeyEvent(false, "E", false, game)
               else
                 _tp(CFrame.new(position7))
@@ -14344,12 +14338,12 @@ do
     Callback = function(value272) _G.DragoV3 = value272 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.DragoV3 then
           repeat
-            wait()
+            task.wait(0.03)
 
             _G.DangerSc = "Lv Infinite"
             _G.SailBoats = true
@@ -14371,8 +14365,8 @@ do
     Callback = function(value273) _G.Relic123 = value273 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.Relic123 then
         pcall(function()
           local map3 = workspace.Map
@@ -14380,10 +14374,10 @@ do
 
           if map3:FindFirstChild("DracoTrial") then
             replicatedStorage.Remotes.DracoTrial:InvokeServer()
-            wait(0.5)
+            task.wait(0.5)
 
             repeat
-              wait()
+              task.wait(0.03)
               _tp(CFrame.new(-39934.9765625, 10685.359375, 22999.34375))
               local v590 = not _G.Relic123
 
@@ -14395,7 +14389,7 @@ do
             until v584
 
             repeat
-              wait()
+              task.wait(0.03)
               _tp(CFrame.new(-40511.25390625, 9376.4013671875, 23458.37890625))
               local v591 = not _G.Relic123
 
@@ -14406,10 +14400,10 @@ do
                   == CFrame.new(-40511.25390625, 9376.4013671875, 23458.37890625).Position
             until v585
 
-            wait(2.5)
+            task.wait(2.5)
 
             repeat
-              wait()
+              task.wait(0.03)
               _tp(CFrame.new(-39914.65625, 10685.384765625, 23000.177734375))
               local v592 = not _G.Relic123
 
@@ -14421,7 +14415,7 @@ do
             until v586
 
             repeat
-              wait()
+              task.wait(0.03)
               _tp(CFrame.new(-40045.83203125, 9376.3984375, 22791.287109375))
               local v593 = not _G.Relic123
 
@@ -14432,10 +14426,10 @@ do
                   == CFrame.new(-40045.83203125, 9376.3984375, 22791.287109375).Position
             until v587
 
-            wait(2.5)
+            task.wait(2.5)
 
             repeat
-              wait()
+              task.wait(0.03)
               _tp(CFrame.new(-39908.5, 10685.405273438, 22990.04296875))
               local v594 = not _G.Relic123
 
@@ -14447,7 +14441,7 @@ do
             until v588
 
             repeat
-              wait()
+              task.wait(0.03)
               _tp(CFrame.new(-39609.5, 9376.400390625, 23472.94335975))
               local v595 = not _G.Relic123
 
@@ -14476,8 +14470,8 @@ do
     Callback = function(value274) _G.TrainDrago = value274 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v596
 
@@ -14494,7 +14488,7 @@ do
 
               if instance44 then
                 repeat
-                  wait()
+                  task.wait(0.03)
                   index.Kill(instance44, _G.TrainDrago)
                   local v598 = _G.TrainDrago == false
 
@@ -14518,8 +14512,8 @@ do
     Callback = function(value275) _G.TpDrago_Prehis = value275 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.TpDrago_Prehis then
         local trialTeleport2 = workspace.Map.PrehistoricIsland:FindFirstChild("TrialTeleport")
 
@@ -14537,8 +14531,8 @@ do
     Callback = function(value276) _G.BuyDrago = value276 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.BuyDrago then
         pcall(function()
           if (CFrame.new(5814.4272460938, 1208.3267822266, 884.57855224609).Position
@@ -14566,8 +14560,8 @@ do
 end
 
 do
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.DT_Uzoth then
         local cframe26 = CFrame.new(
           5661.89014, 1211.31909, 864.836731, 0.811413169, -1.36805838e-8, -0.584473014,
@@ -14602,8 +14596,8 @@ do
     end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         local v599, v600
 
@@ -14618,7 +14612,7 @@ do
 
               if forestPirate4 then
                 repeat
-                  wait()
+                  task.wait(0.03)
                   index.Kill(forestPirate4, _G.CraftVM)
                   local v601 = not _G.CraftVM
 
@@ -14632,7 +14626,7 @@ do
               end
             elseif GetM("Blaze Ember") < 15 then
               repeat
-                wait()
+                task.wait(0.03)
                 _G.FarmBlazeEM = true
                 v599 = not _G.CraftVM or GetM("Blaze Ember") >= 15
               until v599
@@ -14652,8 +14646,8 @@ do
     Content = "",
   })
 
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       if workspace.Map:FindFirstChild("PrehistoricIsland")
         or workspace._WorldOrigin.Locations:FindFirstChild("Prehistoric Island") then
         v602:SetDesc(" Prehistoric Island : True")
@@ -14670,8 +14664,8 @@ do
     Callback = function(value279) _G.Prehis_Find = value279 end,
   })
 
-  spawn(function()
-    while wait() do
+  task.spawn(function()
+    while task.wait(0.03) do
       if _G.Prehis_Find then
         pcall(function()
           local locations3 = workspace._WorldOrigin.Locations
@@ -14692,7 +14686,7 @@ do
               _tp(v603.VehicleSeat.CFrame * CFrame.new(0, 1, 0))
             else
               repeat
-                wait()
+                task.wait(0.03)
                 local cframe28 = CFrame.new(-10000000, 31, 37016.25)
 
                 if CheckEnemiesBoat() or CheckTerrorShark() or CheckPirateGrandBrigade() then
@@ -14735,7 +14729,7 @@ do
                   )
 
                   virtualInputManager:SendKeyEvent(true, "E", false, game)
-                  wait(1.5)
+                  task.wait(1.5)
                   virtualInputManager:SendKeyEvent(false, "E", false, game)
                 end
 
@@ -14755,8 +14749,8 @@ do
     Callback = function(value280) _G.Prehis_Skills = value280 end,
   })
 
-  spawn(function()
-    while wait() do
+  task.spawn(function()
+    while task.wait(0.03) do
       if _G.Prehis_Skills then
         local prehistoricIsland3 = workspaceService.Map:FindFirstChild("PrehistoricIsland")
 
@@ -14795,8 +14789,8 @@ do
     end
   end)
 
-  spawn(function()
-    while wait() do
+  task.spawn(function()
+    while task.wait(0.03) do
       pcall(function()
         local v605, v606
 
@@ -14806,7 +14800,7 @@ do
 
             if lavaGolem then
               repeat
-                wait()
+                task.wait(0.03)
                 index.Kill(lavaGolem, _G.Prehis_Skills)
                 lavaGolem.Humanoid:ChangeState(15)
                 local v607 = not _G.Prehis_Skills
@@ -14822,7 +14816,7 @@ do
               if value283:FindFirstChild("VFXLayer").At0.Glow.Enabled == true
                 or value283.VFXLayer.At0.Glow.Enabled == true then
                 repeat
-                  wait()
+                  task.wait(0.03)
                   _tp(value283.VFXLayer.CFrame)
 
                   if value283.VFXLayer.At0.Glow.Enabled == true
@@ -14830,15 +14824,15 @@ do
                       <= 150 then
                     MousePos = value283.VFXLayer.CFrame.Position
                     Useskills("Melee", "Z")
-                    wait(0.5)
+                    task.wait(0.5)
                     Useskills("Melee", "X")
-                    wait(0.5)
+                    task.wait(0.5)
                     Useskills("Melee", "C")
-                    wait(0.5)
+                    task.wait(0.5)
                     Useskills("Blox Fruit", "Z")
-                    wait(0.5)
+                    task.wait(0.5)
                     Useskills("Blox Fruit", "X")
-                    wait(0.5)
+                    task.wait(0.5)
                     Useskills("Blox Fruit", "C")
                   end
 
@@ -14864,8 +14858,8 @@ do
     Callback = function(value284) _G.Prehis_DB = value284 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.Prehis_DB then
           if workspace:FindFirstChild("DinoBone") then
@@ -14887,8 +14881,8 @@ do
     Callback = function(value286) _G.Prehis_DE = value286 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.Prehis_DE then
           if workspace.Map.PrehistoricIsland.Core.SpawnedDragonEggs:FindFirstChild("DragonEgg") then
@@ -14913,8 +14907,8 @@ do
 end
 
 do
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.ResetPH then
           local trialTeleport4 = workspace.Map.PrehistoricIsland:FindFirstChild("TrialTeleport")
@@ -14936,8 +14930,8 @@ do
   local dungeonEventRaiding = v235.CreateSection("Dungeon Event / Raiding")
   local v609 = dungeonEventRaiding.CreateLabel({ Title = " Raiding Status ", Content = "" })
 
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       pcall(function()
         if localPlayer.PlayerGui.Main.Timer.Visible == true then
           v609:SetDesc(" Raiding Statud : True")
@@ -14969,8 +14963,8 @@ do
     Callback = function(value290) _G.AutoSelectDungeon = value290 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.AutoSelectDungeon then
         pcall(function()
           if GetBP("Flame-Flame") then
@@ -15050,8 +15044,8 @@ do
     Callback = function(value293) _G.Auto_StartRaid = value293 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.Auto_StartRaid then
           if localPlayer.PlayerGui.Main.TopHUDList.RaidTimer.Visible == false then
@@ -15082,9 +15076,9 @@ do
     Callback = function(value294)
       _G.TpLab = value294
 
-      spawn(function()
+      task.spawn(function()
         while _G.TpLab do
-          wait(0.1)
+          task.wait(0.1)
 
           if _G.TpLab then
             if World2 then
@@ -15108,11 +15102,11 @@ do
     Callback = function(value295) _G.Raiding = value295 end,
   })
 
-  spawn(function()
+  task.spawn(function()
     pcall(function()
       local v612
 
-      while wait(0.1) do
+      while task.wait(0.1) do
         if _G.Raiding then
           if localPlayer.PlayerGui.Main.TopHUDList.RaidTimer.Visible == true then
             for _, value296 in ipairs({
@@ -15124,7 +15118,7 @@ do
                     or value297:FindFirstChild("HumanoidRootPart") then
                     if value297.Humanoid.Health > 0 then
                       repeat
-                        wait()
+                        task.wait(0.03)
                         index.Kill(value297, _G.Raiding)
                         NextIs = false
                         local v613 = not _G.Raiding
@@ -15156,8 +15150,8 @@ do
     Callback = function(value298) _G.KillH = value298 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.KillH then
         for _, value299 in pairs(workspace.Enemies:GetChildren()) do
           if index.Alive(value299) then
@@ -15165,7 +15159,7 @@ do
               local v614
 
               repeat
-                wait(0.1)
+                task.wait(0.1)
                 sethiddenproperty(localPlayer, "SimulationRadius", math.huge)
 
                 value299:BreakJoints()
@@ -15191,8 +15185,8 @@ do
     Callback = function(value300) NextIs = value300 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if NextIs then
         if localPlayer.PlayerGui.Main.TopHUDList.RaidTimer.Visible == true then
           if workspace._WorldOrigin.Locations:FindFirstChild("Island 5") then
@@ -15225,8 +15219,8 @@ do
 end
 
 do
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.Auto_Awakener then
           replicatedStorage.Remotes.CommF_:InvokeServer("Awakener", "Check")
@@ -15239,8 +15233,8 @@ do
   local combatAimbot = v236.CreateSection("Combat / Aimbot")
   __indexPlayer = combatAimbot.CreateLabel({ Title = "All Players On Server :", Content = "" })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         for key16, _ in pairs(players:GetPlayers()) do
           if key16 == 12 then
@@ -15266,8 +15260,8 @@ do
     return ""
   end
 
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       pcall(function()
         if _G.AimMethod then
           __AimBotTurn:SetDesc("Aimbot - Skills : True")
@@ -15302,10 +15296,10 @@ do
     Callback = function(value304)
       _G.TpPly = value304
 
-      spawn(function()
+      task.spawn(function()
         pcall(function()
           while _G.TpPly do
-            wait()
+            task.wait(0.03)
             _tp(players[_G.PlayersList].Character.HumanoidRootPart.CFrame)
           end
         end)
@@ -15320,7 +15314,7 @@ do
     Callback = function(value305)
       SpectatePlys = value305
 
-      spawn(function()
+      task.spawn(function()
         repeat
           task.wait(0.1)
           workspace.Camera.CameraSubject = players:FindFirstChild(_G.PlayersList).Character.Humanoid
@@ -15445,8 +15439,8 @@ do
     Callback = function(value312) InfAblities = value312 end,
   })
 
-  spawn(function()
-    while wait(0.2) do
+  task.spawn(function()
+    while task.wait(0.2) do
       pcall(function()
         if InfAblities then
           if not localPlayer.Character.HumanoidRootPart:FindFirstChild("Agility") then
@@ -15516,8 +15510,8 @@ do
     Callback = function(value317) _G.AcceptAlly = value317 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.AcceptAlly then
         pcall(function()
           for _, value318 in pairs(players:GetChildren()) do
@@ -16095,9 +16089,9 @@ Health : ]] .. getRounded(value319.Character.Humanoid.Health * 100 / value319.Ch
     Callback = function(value333)
       BerryEsp = value333
 
-      spawn(function()
+      task.spawn(function()
         while BerryEsp do
-          wait()
+          task.wait(0.03)
           berriesEsp()
         end
       end)
@@ -16111,9 +16105,9 @@ Health : ]] .. getRounded(value319.Character.Humanoid.Health * 100 / value319.Ch
     Callback = function(value334)
       PlayerEsp = value334
 
-      spawn(function()
+      task.spawn(function()
         while PlayerEsp do
-          wait()
+          task.wait(0.03)
           EspPly()
         end
       end)
@@ -16127,9 +16121,9 @@ Health : ]] .. getRounded(value319.Character.Humanoid.Health * 100 / value319.Ch
     Callback = function(value335)
       ChestESP = value335
 
-      spawn(function()
+      task.spawn(function()
         while ChestESP do
-          wait()
+          task.wait(0.03)
           ChestEsp()
         end
       end)
@@ -16143,9 +16137,9 @@ Health : ]] .. getRounded(value319.Character.Humanoid.Health * 100 / value319.Ch
     Callback = function(value336)
       DevilFruitESP = value336
 
-      spawn(function()
+      task.spawn(function()
         while DevilFruitESP do
-          wait()
+          task.wait(0.03)
           DevEsp()
         end
       end)
@@ -16159,9 +16153,9 @@ Health : ]] .. getRounded(value319.Character.Humanoid.Health * 100 / value319.Ch
     Callback = function(value337)
       IslandESP = value337
 
-      spawn(function()
+      task.spawn(function()
         while IslandESP do
-          wait()
+          task.wait(0.03)
           LocationEsp()
         end
       end)
@@ -16176,9 +16170,9 @@ Health : ]] .. getRounded(value319.Character.Humanoid.Health * 100 / value319.Ch
       Callback = function(value338)
         FlowerESP = value338
 
-        spawn(function()
+        task.spawn(function()
           while FlowerESP do
-            wait()
+            task.wait(0.03)
             flowerEsp()
           end
         end)
@@ -16192,9 +16186,9 @@ Health : ]] .. getRounded(value319.Character.Humanoid.Health * 100 / value319.Ch
       Callback = function(value339)
         LegenS = value339
 
-        spawn(function()
+        task.spawn(function()
           while LegenS do
-            wait()
+            task.wait(0.03)
             LegenSword()
           end
         end)
@@ -16210,9 +16204,9 @@ Health : ]] .. getRounded(value319.Character.Humanoid.Health * 100 / value319.Ch
       Callback = function(value340)
         ColorEsp = value340
 
-        spawn(function()
+        task.spawn(function()
           while ColorEsp do
-            wait()
+            task.wait(0.03)
             HakiClorEsp()
           end
         end)
@@ -16228,9 +16222,9 @@ Health : ]] .. getRounded(value319.Character.Humanoid.Health * 100 / value319.Ch
       Callback = function(value341)
         ESPGear = value341
 
-        spawn(function()
+        task.spawn(function()
           while ESPGear do
-            wait()
+            task.wait(0.03)
             gearEsp()
           end
         end)
@@ -16244,9 +16238,9 @@ Health : ]] .. getRounded(value319.Character.Humanoid.Health * 100 / value319.Ch
       Callback = function(value342)
         EspEventIsland = value342
 
-        spawn(function()
+        task.spawn(function()
           while EspEventIsland do
-            wait()
+            task.wait(0.03)
             EventIslandEsp()
           end
         end)
@@ -16260,9 +16254,9 @@ Health : ]] .. getRounded(value319.Character.Humanoid.Health * 100 / value319.Ch
       Callback = function(value343)
         advanEsp = value343
 
-        spawn(function()
+        task.spawn(function()
           while advanEsp do
-            wait()
+            task.wait(0.03)
             AdvanFruitEsp()
           end
         end)
@@ -16313,14 +16307,14 @@ do
       _G.Teleport = value346
 
       if value346 then
-        spawn(function()
+        task.spawn(function()
           local locations4 = workspace._WorldOrigin.Locations
           local v634
 
           for _, value347 in pairs(locations4:GetChildren()) do
             if value347.Name == _G.Island then
               repeat
-                wait()
+                task.wait(0.03)
                 _tp(value347.CFrame * CFrame.new(0, 30, 0))
                 v634 = not _G.Teleport or humanoidRootPart.CFrame == value347.CFrame
               until v634
@@ -16422,8 +16416,8 @@ do
     Callback = function(value351) _G.TPNpc = value351 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.TPNpc then
         pcall(function()
           for _, value352 in pairs(replicatedStorage.NPCs:GetChildren()) do
@@ -16513,8 +16507,8 @@ do
     Callback = function(value358) _G.Random_Auto = value358 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.Random_Auto then
           replicatedStorage.Remotes.CommF_:InvokeServer("Cousin", "Buy")
@@ -16530,8 +16524,8 @@ do
     Callback = function(value359) _G.DropFruit = value359 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.DropFruit then
         pcall(function() DropFruits() end)
       end
@@ -16545,8 +16539,8 @@ do
     Callback = function(value360) _G.StoreF = value360 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.StoreF then
         pcall(function() UpdStFruit() end)
       end
@@ -16560,8 +16554,8 @@ do
     Callback = function(value361) _G.TwFruits = value361 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.TwFruits then
         pcall(function()
           for _, value362 in pairs(workspace:GetChildren()) do
@@ -16583,8 +16577,8 @@ do
 end
 
 do
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.InstanceF then
         pcall(function() collectFruits(_G.InstanceF) end)
       end
@@ -17013,8 +17007,8 @@ do
     Number = false,
   }, function(jobId) _G.JobId = jobId end)
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       if _G.JobId then
         pcall(function()
           local onTeleport = localPlayer.OnTeleport
@@ -17103,8 +17097,8 @@ do
     Callback = function(value367) _G.PortalUnLock = value367 end,
   })
 
-  spawn(function()
-    while wait(0.1) do
+  task.spawn(function()
+    while task.wait(0.1) do
       pcall(function()
         if _G.PortalUnLock then
           if index.Pos(CstlePos_Miti, 8) then
@@ -17176,9 +17170,9 @@ do
       local tintColor = instance58.TintColor
       local tintColor2 = instance59.TintColor
 
-      spawn(function()
+      task.spawn(function()
         while _G.RTXMode do
-          wait()
+          task.wait(0.03)
 
           lighting.Ambient = Color3.fromRGB(33, 33, 33)
           lighting.Brightness = 0.3
@@ -17364,7 +17358,7 @@ do
     Callback = function(value377) _G.WalkWater = value377 end,
   })
 
-  spawn(function()
+  task.spawn(function()
     while task.wait() do
       if _G.WalkWater then
         pcall(function()
@@ -17577,7 +17571,13 @@ do
   end
 
   function Actived()
-    local v645, v646 = getconnections(players.LocalPlayer.Character:FindFirstChildOfClass("Tool").Activated)
+    local activeTool = players.LocalPlayer.Character and players.LocalPlayer.Character:FindFirstChildOfClass("Tool")
+
+    if not activeTool then
+      return
+    end
+
+    local v645, v646 = getconnections(activeTool.Activated)
 
     for _, value385 in next, v645, v646 do
       if typeof(value385.Function) == "function" then
@@ -17910,18 +17910,6 @@ do
   local stepped = runService.Stepped
   table.insert(v656.Connections, stepped:Connect(function() v656:Attack() end))
 
-  for _, value390 in pairs(getgc(true)) do
-    if typeof(value390) == "function" and iscclosure(value390) then
-      local name4 = debug.getinfo(value390).name
-
-      if name4 == "Attack" or name4 == "attack" or name4 == "RegisterHit" then
-        hookfunction(value390, function(...)
-          v656:Attack()
-          return value390(...)
-        end)
-      end
-    end
-  end
 end
 
 do
@@ -17964,36 +17952,6 @@ do
     return bladehits
   end
 
-  ;({}).Attack = function(p87)
-    local list9 = {}
-
-    for _, value393 in pairs(GetAllBladeHits()) do
-      table.insert(list9, value393)
-    end
-
-    for _, value394 in pairs(Getplayerhit()) do
-      table.insert(list9, value394)
-    end
-
-    if #list9 == 0 then
-      return
-    end
-
-    local v657 = { [1] = nil, [2] = {}, [4] = "078da341" }
-
-    for key17, value395 in pairs(list9) do
-      reRegisterAttack3:FireServer(0)
-
-      if not v657[1] then
-        v657[1] = value395.Head
-      end
-
-      v657[2][key17] = { value395, value395.HumanoidRootPart }
-    end
-
-    reRegisterHit3:FireServer(unpack(v657))
-  end
-
   local v658 = require(replicatedStorage.Modules.Net)
   local v659 = require(replicatedStorage.Modules.CombatUtil)
   local localPlayer16 = players.LocalPlayer
@@ -18001,7 +17959,7 @@ do
   local reRegisterAttack4 = replicatedStorage.Modules.Net["RE/RegisterAttack"]
 
   task.spawn(function()
-    while task.wait() do
+    while task.wait(0.12) do
       local character15 = localPlayer16.Character
 
       if character15 then
