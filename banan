@@ -954,132 +954,130 @@ do
     end
 
     create:Play()
+task.spawn(function()
+  while create.PlaybackState == Enum.PlaybackState.Playing do
+    if not flag then
+      create:Cancel()
+      break
+    end
 
-    task.spawn(function()
-      while create.PlaybackState == Enum.PlaybackState.Playing do
-        if not flag then
-          create:Cancel()
-          break
-        end
+    task.wait(0.1)
+  end
+end)
 
-        task.wait(0.1)
-      end
-    end)
+function TeleportToTarget(p25)
+  if (p25.Position - localPlayer.Character.HumanoidRootPart.Position).Magnitude > 1000 then
+    _tp(p25)
+  else
+    _tp(p25)
   end
 end
 
-do
-  function TeleportToTarget(p25)
-    if (p25.Position - localPlayer.Character.HumanoidRootPart.Position).Magnitude > 1000 then
-      _tp(p25)
-    else
-      _tp(p25)
-    end
-  end
+function notween(cframe)
+  localPlayer.Character.HumanoidRootPart.CFrame = cframe
+end
 
-  function notween(cframe)
-    localPlayer.Character.HumanoidRootPart.CFrame = cframe
-  end
+function BTP(cframe2)
+  local localPlayer4 = players.LocalPlayer
+  local humanoidRootPart3 = localPlayer4.Character.HumanoidRootPart
+  local humanoid2 = localPlayer4.Character.Humanoid
+  local main = localPlayer4.PlayerGui.Main
+  local position = humanoidRootPart3.Position
 
-  function BTP(cframe2)
-    local localPlayer4 = players.LocalPlayer
-    local humanoidRootPart3 = localPlayer4.Character.HumanoidRootPart
-    local humanoid2 = localPlayer4.Character.Humanoid
-    local main = localPlayer4.PlayerGui.Main
-    local position = humanoidRootPart3.Position
+  repeat
+    humanoid2.Health = 0
+    humanoidRootPart3.CFrame = cframe2
+    main.Quest.Visible = false
 
-    repeat
-      humanoid2.Health = 0
+    if (humanoidRootPart3.Position - position).Magnitude > 1 then
+      local position2 = humanoidRootPart3.Position
       humanoidRootPart3.CFrame = cframe2
-      main.Quest.Visible = false
+      position = position2
+    end
 
-      if (humanoidRootPart3.Position - position).Magnitude > 1 then
-        local position2 = humanoidRootPart3.Position
-        humanoidRootPart3.CFrame = cframe2
-        position = position2
-      end
+    task.wait(0.5)
+  until (cframe2.Position - humanoidRootPart3.Position).Magnitude <= 2000
+end
 
-      task.wait(0.5)
-    until (cframe2.Position - humanoidRootPart3.Position).Magnitude <= 2000
+-- Lưu ý: Thay <DIEU_KIEN_BAT> bằng biến/điều kiện bật tính năng của bạn (ví dụ: _G.NoClip hoặc flag)
+if <DIEU_KIEN_BAT> then
+  if not localPlayer.Character.HumanoidRootPart:FindFirstChild("BodyClip") then
+    local bodyClip = Instance.new("BodyVelocity")
+    bodyClip.Name = "BodyClip"
+    bodyClip.Parent = localPlayer.Character.HumanoidRootPart
+    bodyClip.MaxForce = Vector3.new(100000, 100000, 100000)
+    bodyClip.Velocity = Vector3.new(0, 0, 0)
   end
 
-          if not localPlayer.Character.HumanoidRootPart:FindFirstChild("BodyClip") then
-            local bodyClip = Instance.new("BodyVelocity")
-            bodyClip.Name = "BodyClip"
-            bodyClip.Parent = localPlayer.Character.HumanoidRootPart
-            bodyClip.MaxForce = Vector3.new(100000, 100000, 100000)
-            bodyClip.Velocity = Vector3.new(0, 0, 0)
-          end
+  if not localPlayer.Character:FindFirstChild("highlight") then
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "highlight"
+    highlight.Enabled = true
+    highlight.FillColor = Color3.fromRGB(255, 219, 136)
+    highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+    highlight.FillTransparency = 0.5
+    highlight.OutlineTransparency = 0.2
+    highlight.Parent = localPlayer.Character
+  end
 
-          if not localPlayer.Character:FindFirstChild("highlight") then
-            local highlight = Instance.new("Highlight")
-            highlight.Name = "highlight"
-            highlight.Enabled = true
-            highlight.FillColor = Color3.fromRGB(255, 219, 136)
-            highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
-            highlight.FillTransparency = 0.5
-            highlight.OutlineTransparency = 0.2
-            highlight.Parent = localPlayer.Character
-          end
-
-          for _, value29 in pairs(localPlayer.Character:GetDescendants()) do
-            if value29:IsA("BasePart") then
-              value29.CanCollide = false
-            end
-          end
-        else
-          flag = false
-
-          if localPlayer.Character.HumanoidRootPart:FindFirstChild("BodyClip") then
-            localPlayer.Character.HumanoidRootPart:FindFirstChild("BodyClip"):Destroy()
-          end
-
-          if localPlayer.Character:FindFirstChild("highlight") then
-            localPlayer.Character:FindFirstChild("highlight"):Destroy()
-          end
-        end
-      end)
+  for _, value29 in pairs(localPlayer.Character:GetDescendants()) do
+    if value29:IsA("BasePart") then
+      value29.CanCollide = false
     end
-  end)
+  end
+else
+  flag = false
 
-  function MaterialMon()
-    local localPlayer5 = players.LocalPlayer
+  if localPlayer.Character.HumanoidRootPart:FindFirstChild("BodyClip") then
+    localPlayer.Character.HumanoidRootPart:FindFirstChild("BodyClip"):Destroy()
+  end
 
-    local humanoidRootPart4 = localPlayer5.Character
-      and localPlayer5.Character:FindFirstChild("HumanoidRootPart")
+  if localPlayer.Character:FindFirstChild("highlight") then
+    localPlayer.Character:FindFirstChild("highlight"):Destroy()
+  end
+end
 
-    if not humanoidRootPart4 then
-      return
+function MaterialMon()
+  local localPlayer5 = players.LocalPlayer
+
+  local humanoidRootPart4 = localPlayer5.Character
+    and localPlayer5.Character:FindFirstChild("HumanoidRootPart")
+
+  if not humanoidRootPart4 then
+    return
+  end
+
+  local function shouldRequestEntrance(p26, p27)
+    if (humanoidRootPart4.Position - p26).Magnitude >= p27 then
+      replicatedStorage.Remotes.CommF_:InvokeServer("requestEntrance", p26)
     end
+  end
 
-    function shouldRequestEntrance(p26, p27)
-      if (humanoidRootPart4.Position - p26).Magnitude >= p27 then
-        replicatedStorage.Remotes.CommF_:InvokeServer("requestEntrance", p26)
-      end
+  if World1 then
+    if SelectMaterial == "Angel Wings" then
+      MMon = { "Shanda", "Royal Squad", "Royal Soldier", "Wysper", "Thunder God" }
+      MPos = CFrame.new(-4698, 845, -1912)
+      SP = "Default"
+      shouldRequestEntrance(Vector3.new(-4607.82275, 872.54248, -1667.55688), 10000)
+    elseif SelectMaterial == "Leather + Scrap Metal" then
+      MMon = { "Brute", "Pirate" }
+      MPos = CFrame.new(-1145, 15, 4350)
+      SP = "Default"
+    elseif SelectMaterial == "Magma Ore" then
+      MMon = { "Military Soldier", "Military Spy", "Magma Admiral" }
+      MPos = CFrame.new(-5815, 84, 8820)
+      SP = "Default"
+    elseif SelectMaterial == "Fish Tail" then
+      MMon = { "Fishman Warrior", "Fishman Commando", "Fishman Lord" }
+      MPos = CFrame.new(61123, 19, 1569)
+      SP = "Default"
+
+      shouldRequestEntrance(
+        Vector3.new(61163.8515625, 5.342342376709, 1819.7841796875), 17000
+      )
     end
-
-    if World1 then
-      if SelectMaterial == "Angel Wings" then
-        MMon = { "Shanda", "Royal Squad", "Royal Soldier", "Wysper", "Thunder God" }
-        MPos = CFrame.new(-4698, 845, -1912)
-        SP = "Default"
-        shouldRequestEntrance(Vector3.new(-4607.82275, 872.54248, -1667.55688), 10000)
-      elseif SelectMaterial == "Leather + Scrap Metal" then
-        MMon = { "Brute", "Pirate" }
-        MPos = CFrame.new(-1145, 15, 4350)
-        SP = "Default"
-      elseif SelectMaterial == "Magma Ore" then
-        MMon = { "Military Soldier", "Military Spy", "Magma Admiral" }
-        MPos = CFrame.new(-5815, 84, 8820)
-        SP = "Default"
-      elseif SelectMaterial == "Fish Tail" then
-        MMon = { "Fishman Warrior", "Fishman Commando", "Fishman Lord" }
-        MPos = CFrame.new(61123, 19, 1569)
-        SP = "Default"
-
-        shouldRequestEntrance(
-          Vector3.new(61163.8515625, 5.342342376709, 1819.7841796875), 17000
-        )
+  end
+end
       end
     elseif World2 then
       if SelectMaterial == "Leather + Scrap Metal" then
