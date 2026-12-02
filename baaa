@@ -187,12 +187,11 @@ do
       end
     end
 
-    local foam = workspace._WorldOrigin["Foam;"]
-
-    if foam and workspace._WorldOrigin["Foam;"] then
-      foam:Destroy()
-    end
-  end
+    local worldOrigin = workspace:FindFirstChild("_WorldOrigin")
+local foam = worldOrigin and worldOrigin:FindFirstChild("Foam;")
+if foam then
+  foam:Destroy()
+end
 
   gay = f1()
 
